@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Misi Energi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@500..800&family=Jost:ital,wght@0,400..700;1,400..600&display=swap">
+<style>
+/* VOICE everyday learning game for SMA students, playful but clear
+   IDEA a physics lab mission board: stations on a track, each mission a lab bench with STEM stages
+   PICTURE the live simulation drawn large on every bench; home shows the mission track
+   COLOUR pale lab grey ground, navy ink, cyan, mustard and coral fields (the class deck's palette)
+   TYPE League Spartan for titles + Jost for text
+   LAYOUT laptop: simulation left 3/5, task panel right 2/5; phone: title, simulation, controls, panel */
+:root{color-scheme:light dark;--bg:light-dark(#F1F2F2,#10142A);--panel:light-dark(#FFFFFF,#1B2147);--ink:light-dark(#1B2147,#EEF0F7);--soft:light-dark(#3B4268,#C3C8E2);--line:light-dark(#D8DBE3,#323A6E);--cyan:#AFE7E9;--cyan2:#6EDDE5;--mus:#EBCC50;--cream:#FFECA1;--coral:#FB6C71;--alert:light-dark(#B8292F,#FF9EA2);--ok:light-dark(#1F6F78,#7FE3EA);--navy:#1B2147}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Jost,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'League Spartan',Verdana,sans-serif;line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,48px)}
+h2{font-size:clamp(26px,3.6vw,36px)}
+h3{font-size:20px}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.top{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:12px max(4vw,16px);background:var(--cyan);color:var(--navy)}
+.brand{display:flex;align-items:center;gap:10px;font-family:'League Spartan',Verdana,sans-serif;font-weight:800;font-size:22px}
+.stats{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:#FFFFFFCC;color:var(--navy);border-radius:999px;padding:4px 12px;font-size:14px;white-space:nowrap}
+.chip b{font-weight:700}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:14px;border:2px solid var(--navy);background:var(--navy);color:#fff;font-weight:600;cursor:pointer}
+.btn:hover{filter:brightness(1.15)}
+.btn:focus-visible,.opt:focus-within,input:focus-visible,select:focus-visible,textarea:focus-visible,.stage:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.coral{background:var(--coral);border-color:var(--coral);color:var(--navy)}
+.btn.mus{background:var(--mus);border-color:var(--mus);color:var(--navy)}
+.btn[disabled]{opacity:.45;cursor:not-allowed;filter:none}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.hero{background:var(--cream);color:var(--navy)}
+.hero .lead{max-width:62ch;margin-top:10px;font-size:18px}
+.track{list-style:none;padding:0;margin:26px 0 0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;position:relative}
+.track li{position:relative;text-align:center;padding:0 6px}
+.track li::before{content:"";position:absolute;top:34px;left:-50%;width:100%;height:6px;background:var(--navy);opacity:.18}
+.track li:first-child::before{display:none}
+.track li.done::before,.track li.cur::before{opacity:1;background:var(--coral)}
+.node{position:relative;z-index:1;width:72px;height:72px;margin:0 auto;border-radius:50%;display:grid;place-items:center;border:4px solid var(--navy);background:#fff;font-family:'League Spartan',Verdana,sans-serif;font-weight:800;font-size:22px;color:var(--navy);cursor:pointer}
+.node[disabled]{background:#E4E6EA;color:#8A8FA6;border-color:#B9BDCB;cursor:not-allowed}
+.track li.done .node{background:var(--cyan2)}
+.track li.cur .node{background:var(--coral);animation:pulse 1.8s ease-in-out infinite}
+.track .lbl{display:block;margin-top:8px;font-size:14px;font-weight:600;line-height:1.25}
+@keyframes pulse{50%{transform:scale(1.08)}}
+.start{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end;margin-top:26px;max-width:720px}
+label.f{display:block;font-weight:600;font-size:15px;margin-bottom:4px}
+input[type=text],input[type=number],textarea,select{width:100%;min-height:44px;padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:var(--panel);font-size:16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:16px}
+.card{background:var(--panel);border-radius:20px;padding:18px 20px;border:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.card .tag{font-weight:700;font-size:14px;color:var(--alert)}
+.card .mc{width:100%;height:10px;border-radius:6px;background:var(--line);overflow:hidden}
+.card .mc i{display:block;height:100%;background:var(--coral)}
+.mhead{color:var(--navy)}
+.mhead h2{margin-top:8px}
+.stages{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:16px}
+.stage{display:flex;align-items:center;gap:8px;min-height:52px;padding:6px 10px;border-radius:14px;border:2px solid var(--navy);background:#FFFFFFB0;color:var(--navy);text-align:left;cursor:pointer;font-weight:600;font-size:14px;line-height:1.15}
+.stage b{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--navy);color:#fff;font-family:'League Spartan',Verdana,sans-serif;font-size:18px}
+.stage.on{background:var(--navy);color:#fff}
+.stage.on b{background:var(--coral);color:var(--navy)}
+.stage.dn b{background:var(--ok);color:#fff}
+.stage[disabled]{opacity:.4;cursor:not-allowed}
+.bench{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:20px;align-items:start}
+.simbox{background:var(--panel);border-radius:20px;border:1px solid var(--line);padding:14px;position:sticky;top:12px}
+.cv{display:block;width:100%;border-radius:14px;background:#E6F6F7}
+.ctrls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:10px 18px;margin-top:12px}
+.rng label{display:flex;justify-content:space-between;font-size:15px;font-weight:600}
+.rng output{font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;height:44px;accent-color:var(--coral);background:transparent}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.mini{min-height:40px;padding:6px 12px;font-size:14px;border-radius:12px}
+.panel>.btn,.panel>button{align-self:flex-start}
+.panel{background:var(--panel);border-radius:20px;border:1px solid var(--line);padding:18px 20px;display:flex;flex-direction:column;gap:14px}
+.story{background:var(--cream);color:var(--navy);border-radius:14px;padding:14px 16px}
+.q{font-weight:700;font-size:17px}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;border:2px solid var(--line);cursor:pointer;line-height:1.35}
+.opt input{margin-top:4px;width:18px;height:18px;accent-color:var(--coral);flex:none}
+.opt.good{border-color:var(--ok);background:color-mix(in srgb,var(--cyan2) 22%,transparent)}
+.opt.bad{border-color:var(--alert)}
+.tasks{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.tasks li{display:flex;gap:10px;align-items:flex-start;line-height:1.35}
+.tick{flex:none;width:22px;height:22px;border-radius:6px;border:2px solid var(--line);display:grid;place-items:center;font-size:14px;font-weight:800}
+.tasks li.ok .tick{background:var(--ok);border-color:var(--ok);color:#fff}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{font-weight:700;background:color-mix(in srgb,var(--cyan) 45%,transparent)}
+th:first-child,td:first-child{text-align:left}
+td.y{color:var(--ok);font-weight:700}
+td.n{color:var(--alert);font-weight:700}
+.fb{border-radius:12px;padding:10px 12px;line-height:1.4}
+.fb.good{background:color-mix(in srgb,var(--cyan2) 25%,transparent)}
+.fb.bad{background:color-mix(in srgb,var(--coral) 20%,transparent)}
+.fb.info{background:color-mix(in srgb,var(--mus) 28%,transparent)}
+.qblock{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:8px}
+.sent{font-size:18px;line-height:2.3}
+.sent select{width:auto;display:inline-block;min-height:40px;padding:4px 8px;margin:0 2px;font-size:16px}
+.sent select.good{border-color:var(--ok)}
+.sent select.bad{border-color:var(--alert)}
+.concept{background:var(--navy);color:#fff;border-radius:16px;padding:16px 18px;display:grid;gap:6px}
+.concept .k{color:var(--cream);font-weight:700}
+.badge{display:inline-flex;align-items:center;gap:8px;background:var(--mus);color:var(--navy);border-radius:999px;padding:6px 14px;font-weight:700}
+.cat{display:inline-block;border-radius:999px;padding:2px 10px;font-weight:700;font-size:13px;color:var(--navy)}
+.c-p{background:var(--cyan2)}.c-y{background:var(--cream)}.c-m{background:var(--coral)}.c-b{background:#C9CCD6}
+.tests{display:grid;gap:16px}
+.titem{background:var(--panel);border-radius:18px;border:1px solid var(--line);padding:16px 18px;display:grid;gap:10px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 18px;border-radius:14px;box-shadow:0 8px 24px #0004;z-index:9;max-width:min(90vw,520px)}
+.toast:empty{display:none}
+.dlg{position:fixed;inset:0;background:#0007;display:grid;place-items:center;z-index:10;padding:16px}
+.dlg>div{background:var(--panel);border-radius:18px;padding:20px;max-width:420px;display:grid;gap:14px}
+.note{font-size:14px;color:var(--soft)}
+.foot{font-size:14px;color:var(--soft);padding-bottom:28px}
+@media(max-width:900px){.bench{grid-template-columns:minmax(0,1fr)}.simbox{position:static}}
+@media(max-width:640px){.track{grid-template-columns:minmax(0,1fr);gap:14px}.track li{display:grid;grid-template-columns:72px minmax(0,1fr);align-items:center;gap:12px;text-align:left}.track li::before{display:none}.node{margin:0}.track .lbl{margin:0}.stages{grid-template-columns:repeat(5,minmax(0,1fr))}.stage span{display:none}.stage{justify-content:center}.two{grid-template-columns:minmax(0,1fr)}.start{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.track li.cur .node{animation:none}}
+</style>
+</head>
+<body>
+<header class="top">
+<div class="brand"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15" fill="#FB6C71" stroke="#1B2147" stroke-width="3"/><path d="M19 5 L10 19 H17 L15 29 L24 14 H17 Z" fill="#FFECA1" stroke="#1B2147" stroke-width="2" stroke-linejoin="round"/></svg>Misi Energi</div>
+<div class="stats" id="stats"></div>
+</header>
+<main id="app"></main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div id="dlg"></div>
+<script>
+{
+const g = 9.8, RAD = Math.PI / 180;
+const KEY = 'misi-energi-v1';
+const STAGES = [['S', 'Amati & prediksi', 'Science'], ['T', 'Eksperimen virtual', 'Technology'], ['M', 'Temukan pola', 'Mathematics'], ['E', 'Tantangan rancang', 'Engineering'], ['R', 'Bangun konsep', 'Refleksi']];
+const fmt = (x, n = 1) => Number(x).toLocaleString('id-ID', { minimumFractionDigits: n, maximumFractionDigits: n });
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const near = (a, b, rel = 0.03, abs = 0.15) => Math.abs(a - b) <= Math.max(abs, rel * Math.abs(b));
+
+/* ---------------- konten misi ---------------- */
+const M = [
+  {
+    id: 'm1', no: 1, color: '#EBCC50', title: 'Siapa yang Berusaha?', short: 'Usaha, gaya, dan perpindahan', badge: 'Pemburu Usaha', sim: 'work',
+    mis: 'Usaha sama dengan kerja keras atau rasa lelah; setiap gaya pasti melakukan usaha.',
+    concept: 'Usaha W = F·d·cos θ. Usaha bernilai nol bila benda tidak berpindah atau bila gaya tegak lurus arah perpindahan. Rasa lelah bukan ukuran usaha pada benda.',
+    ref: 'Giancoli (2014), hlm. 139; slide dosen 12/25',
+    S: {
+      story: 'Dina menahan tas belanja tanpa bergerak selama 2 menit sampai tangannya pegal. Budi mendorong kardus sejauh 3 m di lantai. Raka membawa tas sambil berjalan mendatar dengan kecepatan tetap.',
+      q: 'Siapa yang melakukan usaha pada benda yang dipegangnya?',
+      o: ['Dina dan Raka, karena mereka paling lelah', 'Hanya Budi', 'Ketiganya', 'Tidak ada yang melakukan usaha'],
+      r: ['Siapa pun yang mengeluarkan tenaga pasti melakukan usaha', 'Usaha memerlukan gaya dan perpindahan yang searah dengan gaya', 'Usaha sebanding dengan lamanya gaya bekerja', 'Aku belum yakin dan ingin membuktikannya'],
+      a: 1, ra: 1,
+    },
+    T: {
+      intro: 'Atur gaya F, jarak d, dan sudut θ antara tali dan lantai. Jalankan, lihat berapa energi yang diterima kotak, lalu catat datanya.',
+      cols: [['F', 'F (N)', 0], ['d', 'd (m)', 1], ['th', 'θ (°)', 0], ['E', 'Energi kotak (J)', 1]],
+      tasks: [
+        ['Catat minimal 5 data', (r) => r.length >= 5],
+        ['Coba menahan kotak tanpa memindahkannya (d = 0)', (r) => r.some((x) => x.d === 0 && x.F > 0)],
+        ['Coba gaya yang tegak lurus perpindahan (θ = 90°, d > 0)', (r) => r.some((x) => x.th === 90 && x.d > 0)],
+        ['Bandingkan dua gaya berbeda dengan d dan θ yang sama', (r) => r.some((a) => r.some((b) => a.d === b.d && a.th === b.th && a.F !== b.F && a.d > 0 && a.th < 90))],
+      ],
+    },
+    Mq: [
+      { q: 'Lihat datamu. Saat kotak ditahan tanpa berpindah (d = 0), energi yang diterima kotak…', o: ['nol, berapa pun gayanya', 'besar jika gayanya besar', 'bergantung pada lamanya ditahan'], a: 0, hint: 'Cari baris dengan d = 0 di tabelmu.', why: 'Tanpa perpindahan, tidak ada energi yang dipindahkan ke kotak.' },
+      { q: 'Saat gaya tegak lurus arah perpindahan (θ = 90°), energi yang diterima kotak…', o: ['maksimum', 'nol', 'setengah dari F·d'], a: 1, hint: 'Cari baris dengan θ = 90°.', why: 'Gaya yang tegak lurus perpindahan tidak melakukan usaha, seperti membawa tas sambil berjalan mendatar.' },
+      { q: 'Jika F dijadikan 2 kali sementara d dan θ tetap, energinya menjadi…', o: ['tetap', '2 kali', '4 kali'], a: 1, hint: 'Bandingkan dua barismu dengan d dan θ sama.', why: 'Usaha sebanding dengan gaya.' },
+    ],
+    F: {
+      key: 'E', unit: 'J', c: [
+        ['W = F · d', (r) => r.F * r.d],
+        ['W = F · d · cos θ', (r) => r.F * r.d * Math.cos(r.th * RAD)],
+        ['W = F · d · sin θ', (r) => r.F * r.d * Math.sin(r.th * RAD)],
+        ['W = F ÷ d', (r) => (r.d ? r.F / r.d : 0)],
+      ], a: 1,
+    },
+    E: { brief: 'Tantangan: kamu menarik troli sejauh 8 m dengan tali dan gaya 50 N. Atur sudut tali agar energi yang diterima troli tepat 320 J (toleransi ±5 J).', after: 'cos θ = 320 ÷ (50 × 8) = 0,8, sehingga θ ≈ 37°. Komponen gaya yang searah perpindahan adalah F·cos θ.' },
+    R: ['Usaha pada benda terjadi jika ada ', ['gaya', 'rasa lelah', 'waktu'], 0, ' dan benda ', ['berpindah', 'diam', 'ditahan lama'], 0, '. Hanya komponen gaya yang ', ['searah', 'tegak lurus', 'berlawanan arah'], 0, ' perpindahan yang melakukan usaha, sehingga W = F·d·', ['cos θ', 'sin θ', 'tan θ'], 0, '. Menahan beban diam memang melelahkan, tetapi usaha pada beban itu ', ['nol', 'sangat besar', 'bergantung waktu'], 0, '.'],
+  },
+  {
+    id: 'm2', no: 2, color: '#FB6C71', title: 'Energi Hilang ke Mana?', short: 'Kekekalan energi', badge: 'Penjaga Energi', sim: 'bowl',
+    mis: 'Energi habis terpakai atau hilang ketika benda berhenti.',
+    concept: 'Energi tidak hilang, melainkan berubah bentuk. Ek + Ep + energi termal selalu tetap. Tanpa gesekan, Ek + Ep (energi mekanik) tetap.',
+    ref: 'Giancoli (2014), hlm. 151 dan 156; slide dosen 20/25',
+    S: {
+      story: 'Raka melepas bola dari tepi mangkuk besar yang permukaannya kasar. Bola berayun bolak-balik, makin lama makin rendah, lalu diam di dasar.',
+      q: 'Ke mana energi bola ketika bola akhirnya diam?',
+      o: ['Habis terpakai sehingga hilang', 'Berubah menjadi energi termal dan bunyi; jumlah totalnya tetap', 'Masih tersimpan di bola sebagai energi potensial', 'Kembali ke tangan Raka'],
+      r: ['Benda yang berhenti tidak punya energi lagi', 'Gesekan memanaskan bola dan mangkuk', 'Energi selalu habis jika dipakai untuk bergerak', 'Aku belum yakin dan ingin membuktikannya'],
+      a: 1, ra: 1,
+    },
+    T: {
+      intro: 'Atur tinggi awal, massa, dan kekasaran mangkuk. Amati diagram batang energi selama bola bergerak, lalu catat datanya di beberapa saat.',
+      cols: [['mu', 'Kekasaran μ', 2], ['t', 't (s)', 1], ['Ek', 'Ek (J)', 1], ['Ep', 'Ep (J)', 1], ['Q', 'Termal (J)', 1]],
+      tasks: [
+        ['Catat minimal 4 data', (r) => r.length >= 4],
+        ['Catat data dari mangkuk licin (μ = 0)', (r) => r.some((x) => x.mu === 0)],
+        ['Catat data dari mangkuk kasar ketika bola sudah diam', (r) => r.some((x) => x.mu > 0 && x.still)],
+        ['Catat dua data dari satu percobaan yang sama pada waktu berbeda', (r) => r.some((a) => r.some((b) => a.run === b.run && a.t !== b.t))],
+      ],
+    },
+    Mq: [
+      { q: 'Jumlahkan Ek + Ep + Termal di setiap barismu. Untuk satu percobaan yang sama, jumlah itu…', o: ['berkurang seiring waktu', 'tetap sama', 'bertambah seiring waktu'], a: 1, hint: 'Pilih dua baris dari percobaan yang sama dan jumlahkan ketiga kolom energinya.', why: 'Jumlah energi total tetap; yang berubah hanya bentuknya.' },
+      { q: 'Saat bola diam di dasar mangkuk kasar, Ek dan Ep hampir nol. Energi awalnya…', o: ['hilang karena gesekan', 'berubah menjadi energi termal (dan bunyi)', 'kembali ke bumi'], a: 1, hint: 'Lihat kolom Termal pada baris saat bola sudah diam.', why: 'Gesekan mengubah energi mekanik menjadi energi termal, tidak memusnahkannya.' },
+      { q: 'Pada mangkuk licin (μ = 0), Ek + Ep…', o: ['tetap', 'berkurang perlahan', 'menjadi nol'], a: 0, hint: 'Lihat baris dengan μ = 0.', why: 'Tanpa gesekan, energi mekanik kekal.' },
+    ],
+    N: { label: 'Hitung Ek + Ep + Termal pada baris pertamamu yang mangkuknya kasar (μ > 0).', pick: (r) => r.find((x) => x.mu > 0), val: (x) => x.Ek + x.Ep + x.Q, unit: 'J' },
+    E: { brief: 'Tantangan: rancang tinggi awal roller coaster (massa 100 kg) agar kereta lolos melewati bukit setinggi 3 m. Gesekan sampai puncak bukit mengubah 1.500 J menjadi energi termal. Jangan boros: tinggi awal harus 5,0 m atau kurang.', after: 'Syarat lolos: m·g·H − 1.500 J ≥ m·g·(3 m), sehingga H ≥ 3 + 1.500 ÷ (100 × 9,8) ≈ 4,53 m.' },
+    R: ['Saat bola akhirnya diam, energinya tidak ', ['hilang', 'berubah', 'berpindah'], 0, '; energi itu ', ['berubah bentuk', 'musnah', 'diciptakan ulang'], 0, ' menjadi ', ['energi termal dan bunyi', 'massa bola', 'gaya gesek'], 0, '. Jumlah Ek + Ep + energi termal selalu ', ['tetap', 'berkurang', 'bertambah'], 0, '.'],
+  },
+  {
+    id: 'm3', no: 3, color: '#6EDDE5', title: 'Seluncuran Tercepat', short: 'Ep menjadi Ek', badge: 'Ahli Seluncur', sim: 'slide',
+    mis: 'Benda yang lebih berat, atau lintasan yang lebih curam, pasti tiba di dasar dengan kelajuan lebih besar.',
+    concept: 'Tanpa gesekan, m·g·h = ½·m·v², sehingga v = √(2gh). Kelajuan di dasar hanya bergantung pada ketinggian, bukan pada massa atau bentuk lintasan. Bentuk lintasan hanya memengaruhi waktu tempuh.',
+    ref: 'Giancoli (2014), hlm. 138 (pertanyaan pembuka bab) dan 151',
+    S: {
+      story: 'Taman bermain punya tiga seluncuran licin setinggi 3 m: curam, landai, dan melengkung. Sinta (20 kg) dan ayahnya (70 kg) ingin tahu siapa yang paling cepat saat tiba di bawah.',
+      q: 'Kelajuan di dasar paling besar dimiliki oleh… (gesekan diabaikan)',
+      o: ['Ayah, karena lebih berat', 'Yang meluncur di lintasan curam', 'Semua sama besar', 'Yang meluncur di lintasan landai, karena lintasannya lebih panjang'],
+      r: ['Gaya berat yang lebih besar membuat benda lebih cepat', 'Lintasan curam memberi percepatan lebih besar sehingga kelajuan akhirnya lebih besar', 'Energi potensial m·g·h berubah menjadi ½·m·v², sehingga kelajuan hanya bergantung pada h', 'Aku belum yakin dan ingin membuktikannya'],
+      a: 2, ra: 2,
+    },
+    T: {
+      intro: 'Ketiga seluncuran dilepas bersamaan dari ketinggian yang sama. Ubah tinggi dan massa, perhatikan kelajuan di dasar dan waktu tempuh setiap lintasan, lalu catat.',
+      cols: [['lane', 'Lintasan', -1], ['m', 'm (kg)', 0], ['h', 'h (m)', 1], ['v', 'v dasar (m/s)', 2], ['t', 'Waktu (s)', 2]],
+      tasks: [
+        ['Catat minimal 6 data (2 kali lomba)', (r) => r.length >= 6],
+        ['Bandingkan dua massa berbeda pada tinggi yang sama', (r) => r.some((a) => r.some((b) => a.h === b.h && a.m !== b.m))],
+        ['Bandingkan dua ketinggian berbeda', (r) => new Set(r.map((x) => x.h)).size >= 2],
+      ],
+    },
+    Mq: [
+      { q: 'Pada ketinggian yang sama, kelajuan di dasar ketiga lintasan…', o: ['sama besar', 'paling besar di lintasan curam', 'paling besar di lintasan landai'], a: 0, hint: 'Bandingkan kolom v dari satu lomba.', why: 'Penurunan tinggi yang sama memberi tambahan energi kinetik yang sama.' },
+      { q: 'Ketika massa diubah, kelajuan di dasar…', o: ['bertambah', 'tidak berubah', 'berkurang'], a: 1, hint: 'Bandingkan dua lomba dengan h sama tetapi m berbeda.', why: 'Massa muncul di kedua ruas m·g·h = ½·m·v², sehingga saling meniadakan.' },
+      { q: 'Yang berbeda antara lintasan curam, landai, dan melengkung adalah…', o: ['kelajuan di dasar', 'waktu tempuh', 'energi kinetik per kilogram di dasar'], a: 1, hint: 'Lihat kolom Waktu.', why: 'Bentuk lintasan menentukan seberapa cepat kelajuan itu dicapai, bukan besar kelajuan akhirnya.' },
+    ],
+    F: {
+      key: 'v', unit: 'm/s', c: [
+        ['v = g · h', (r) => g * r.h],
+        ['v = √(2 · g · h)', (r) => Math.sqrt(2 * g * r.h)],
+        ['v = √(2 · g · h · m)', (r) => Math.sqrt(2 * g * r.h * r.m)],
+        ['v = 2 · g · h', (r) => 2 * g * r.h],
+      ], a: 1,
+    },
+    E: { brief: 'Tantangan: rancang seluncuran kolam renang. Anak harus menyentuh air dengan kelajuan 7,0 m/s (toleransi ±0,2) dan waktu meluncur paling lama 1,2 s. Pilih bentuk lintasan dan atur tingginya.', after: 'h = v² ÷ (2g) = 49 ÷ 19,6 = 2,5 m untuk bentuk apa pun. Syarat waktu hanya dipenuhi lintasan curam atau melengkung.' },
+    R: ['Tanpa gesekan, kelajuan di dasar hanya bergantung pada ', ['ketinggian awal', 'massa', 'bentuk lintasan'], 0, ', tidak pada ', ['massa', 'ketinggian', 'gravitasi'], 0, ' maupun bentuk lintasan, karena m·g·h = ½·m·v² dan massanya ', ['saling meniadakan', 'bertambah', 'menjadi dua kali'], 0, '. Bentuk lintasan hanya memengaruhi ', ['waktu tempuh', 'kelajuan akhir', 'energi total'], 0, '.'],
+  },
+  {
+    id: 'm4', no: 4, color: '#AFE7E9', title: 'Rem Darurat di Zona Sekolah', short: 'Usaha gaya rem dan Ek', badge: 'Insinyur Rem', sim: 'brake',
+    mis: 'Jika kecepatan dijadikan 2 kali, energi kinetik dan jarak pengereman juga hanya 2 kali.',
+    concept: 'Ek = ½·m·v² sebanding dengan kuadrat kecepatan. Usaha gaya rem F·d sama dengan Ek awal, sehingga jarak pengereman d = m·v² ÷ (2F). Kecepatan 2 kali berarti jarak pengereman 4 kali.',
+    ref: 'Giancoli (2014), hlm. 143; Panduan Fisika (2025), hlm. 17; SDG 11',
+    S: {
+      story: 'Sebuah mobil melaju 40 km/jam, lalu direm dan berhenti setelah 8 m. Pengemudi lain melewati jalan yang sama dengan mobil yang sama pada 80 km/jam dan menginjak rem sama kuat.',
+      q: 'Berapa kira-kira jarak pengereman mobil kedua?',
+      o: ['8 m', '16 m', '32 m', '64 m'],
+      r: ['Jarak pengereman sebanding dengan kecepatan', 'Energi kinetik sebanding dengan kuadrat kecepatan dan harus dihabiskan oleh usaha gaya rem', 'Gaya rem yang sama selalu menghasilkan jarak yang sama', 'Aku belum yakin dan ingin membuktikannya'],
+      a: 2, ra: 1,
+    },
+    T: {
+      intro: 'Atur kecepatan, massa mobil, dan gaya rem. Tekan Rem!, ukur jarak pengereman, lalu catat datanya.',
+      cols: [['v', 'v (km/jam)', 0], ['m', 'm (kg)', 0], ['F', 'F rem (N)', 0], ['d', 'd (m)', 2], ['Ek', 'Ek awal (J)', 0]],
+      tasks: [
+        ['Catat minimal 4 data', (r) => r.length >= 4],
+        ['Coba kecepatan 2 kali lipat (m dan F sama)', (r) => r.some((a) => r.some((b) => b.v === 2 * a.v && a.m === b.m && a.F === b.F))],
+        ['Coba dua gaya rem berbeda', (r) => new Set(r.map((x) => x.F)).size >= 2],
+      ],
+    },
+    Mq: [
+      { q: 'Saat kecepatan dijadikan 2 kali (m dan F sama), jarak pengereman menjadi…', o: ['2 kali', '4 kali', 'tetap'], a: 1, hint: 'Cari dua baris dengan v berbanding 1 : 2.', why: 'Jarak pengereman sebanding dengan kuadrat kecepatan.' },
+      { q: 'Saat kecepatan dijadikan 2 kali, energi kinetik awal menjadi…', o: ['2 kali', '4 kali', '8 kali'], a: 1, hint: 'Bandingkan kolom Ek pada dua baris yang sama.', why: 'Ek = ½·m·v².' },
+      { q: 'Usaha gaya rem (F·d) selalu sama dengan…', o: ['energi kinetik awal', 'massa × kecepatan', 'setengah energi kinetik awal'], a: 0, hint: 'Kalikan F dan d pada satu baris, lalu bandingkan dengan kolom Ek.', why: 'Usaha gaya rem menghabiskan seluruh energi kinetik mobil.' },
+    ],
+    N: { label: 'Hitung F · d (dalam joule) pada baris pertamamu.', pick: (r) => r[0], val: (x) => x.F * x.d, unit: 'J' },
+    F: {
+      key: 'd', unit: 'm', note: 'v diubah ke m/s (km/jam ÷ 3,6).', c: [
+        ['d = m · v ÷ F', (r) => (r.m * (r.v / 3.6)) / r.F],
+        ['d = m · v² ÷ (2F)', (r) => (r.m * (r.v / 3.6) ** 2) / (2 * r.F)],
+        ['d = v² ÷ (2F)', (r) => (r.v / 3.6) ** 2 / (2 * r.F)],
+        ['d = m · v ÷ (2F)', (r) => (r.m * (r.v / 3.6)) / (2 * r.F)],
+      ], a: 1,
+    },
+    E: { brief: 'Tantangan ESD (SDG 11): jarak dari titik mulai mengerem ke zebra cross di depan sekolah hanya 5 m. Mobil 1.200 kg dengan gaya rem 6.000 N. Pilih batas kecepatan tertinggi yang masih membuat mobil berhenti sebelum zebra cross.', after: 'Perlambatan a = 6.000 ÷ 1.200 = 5 m/s². Agar d ≤ 5 m, v² ≤ 2 × 5 × 5 = 50, jadi v ≤ 7,1 m/s ≈ 25 km/jam. Pada 40 km/jam jaraknya 12,3 m, lebih dari dua kali lipat.' },
+    R: ['Energi kinetik sebanding dengan ', ['kuadrat kecepatan', 'kecepatan', 'akar kecepatan'], 0, '. Usaha gaya rem (F·d) sama dengan ', ['energi kinetik awal', 'momentum mobil', 'berat mobil'], 0, ', sehingga jika kecepatan dijadikan 2 kali, jarak pengereman menjadi ', ['4 kali', '2 kali', 'tetap'], 0, '. Karena itu, menurunkan kecepatan di zona sekolah sangat ', ['efektif', 'tidak berpengaruh', 'berbahaya'], 0, ' untuk keselamatan.'],
+  },
+];
+
+const TEST = [
+  { m: 'm1', q: 'Seorang satpam berdiri menahan kotak 10 kg tanpa bergerak selama 10 menit. Berapa usaha satpam pada kotak?', o: ['Sangat besar karena lama', 'Nol', 'Bergantung seberapa lelah satpam', '100 J'], a: 1, r: ['Karena satpam mengeluarkan banyak tenaga dan lelah', 'Karena kotak tidak berpindah', 'Karena gaya berat kotak sekitar 100 N', 'Karena waktunya lama'], ra: 1 },
+  { m: 'm2', q: 'Bola dilepas di mangkuk kasar dan akhirnya diam di dasar. Bagaimana energi total bola, mangkuk, dan udara di sekitarnya?', o: ['Habis', 'Berkurang', 'Tetap', 'Bertambah'], a: 2, r: ['Energi terpakai oleh gesekan sampai habis', 'Energi mekanik berubah menjadi energi termal dan bunyi', 'Bola yang diam tidak punya energi', 'Gesekan menambah energi'], ra: 1 },
+  { m: 'm3', q: 'Anak 20 kg dan anak 50 kg meluncur dari ketinggian yang sama pada dua seluncuran licin, satu curam dan satu landai. Bagaimana kelajuan mereka di dasar?', o: ['Anak yang lebih berat lebih cepat', 'Yang di lintasan curam lebih cepat', 'Sama besar', 'Yang di lintasan landai lebih cepat'], a: 2, r: ['Gaya berat yang lebih besar membuat benda lebih cepat', 'Ep berubah menjadi Ek; massa saling meniadakan sehingga v hanya bergantung pada h', 'Lintasan curam memberi percepatan lebih besar', 'Lintasan landai lebih panjang sehingga sempat lebih cepat'], ra: 1 },
+  { m: 'm4', q: 'Mobil 40 km/jam berhenti dalam 10 m. Berapa jarak pengereman pada 80 km/jam dengan gaya rem yang sama?', o: ['10 m', '20 m', '40 m', '80 m'], a: 2, r: ['Jarak sebanding dengan kecepatan', 'Ek sebanding dengan v², dan usaha gaya rem F·d = Ek', 'Gaya rem sama, jadi jaraknya sama', 'Mobil cepat lebih sulit direm dua kali lipat'], ra: 1 },
+];
+const CATS = { p: ['Paham konsep', 'c-p'], y: ['Paham, belum yakin', 'c-y'], m: ['Miskonsepsi', 'c-m'], b: ['Belum paham', 'c-b'] };
+const classify = (it, a) => {
+  if (!a) return 'b';
+  const ok = a.a === it.a && a.r === it.ra;
+  if (ok) return a.c === 'y' ? 'p' : 'y';
+  return a.c === 'y' ? 'm' : 'b';
+};
+
+/* ---------------- state ---------------- */
+const fresh = () => ({ name: '', xp: 0, pre: null, post: null, view: { s: 'home' }, ms: Object.fromEntries(M.map((m) => [m.id, { st: 'S', done: false, S: null, rows: [], run: 0, mq: {}, fx: null, nx: null, ex: false, eTries: 0, R: null, refl: '' }])) });
+let S = fresh();
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* penyimpanan tidak tersedia */ } };
+const load = () => { try { const t = localStorage.getItem(KEY); return t ? JSON.parse(t) : null; } catch (e) { return null; } };
+const app = document.getElementById('app');
+const toastEl = document.getElementById('toast');
+let toastT = 0;
+const toast = (t) => { toastEl.textContent = t; clearTimeout(toastT); toastT = setTimeout(() => { toastEl.textContent = ''; }, 3200); };
+const addXP = (n, why) => { S.xp += n; save(); renderStats(); toast(`+${n} XP · ${why}`); };
+const ms = (id) => S.ms[id];
+const stIdx = (k) => STAGES.findIndex((s) => s[0] === k);
+const unlocked = (i) => S.pre && (i === 0 || ms(M[i - 1].id).done);
+
+/* ---------------- loop & canvas ---------------- */
+let RAF = 0, RO = null;
+const stopSim = () => { cancelAnimationFrame(RAF); RAF = 0; if (RO) { RO.disconnect(); RO = null; } };
+function canvasIn(host, h) {
+  const c = document.createElement('canvas'); c.className = 'cv'; c.setAttribute('role', 'img'); host.prepend(c);
+  const ctx = c.getContext('2d'); const o = { c, ctx, W: 0, H: h };
+  o.fit = () => { const d = window.devicePixelRatio || 1; o.W = c.parentElement.clientWidth; c.width = Math.round(o.W * d); c.height = Math.round(h * d); c.style.height = h + 'px'; ctx.setTransform(d, 0, 0, d, 0, 0); };
+  o.fit(); RO = new ResizeObserver(() => o.fit()); RO.observe(host); return o;
+}
+function loop(step) { let last = performance.now(); const f = (now) => { const dt = Math.min(0.05, (now - last) / 1000); last = now; step(dt); RAF = requestAnimationFrame(f); }; RAF = requestAnimationFrame(f); }
+function arrow(ctx, x1, y1, x2, y2, col, w = 5) {
+  const a = Math.atan2(y2 - y1, x2 - x1), hl = 8 + w * 1.6;
+  ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = w; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2 - Math.cos(a) * hl * 0.7, y2 - Math.sin(a) * hl * 0.7); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x2, y2); ctx.lineTo(x2 - hl * Math.cos(a - 0.45), y2 - hl * Math.sin(a - 0.45)); ctx.lineTo(x2 - hl * Math.cos(a + 0.45), y2 - hl * Math.sin(a + 0.45)); ctx.closePath(); ctx.fill();
+}
+function rr(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
+function txt(ctx, s, x, y, o = {}) { ctx.font = `${o.w || 600} ${o.s || 14}px Jost, Arial, sans-serif`; ctx.fillStyle = o.c || '#1B2147'; ctx.textAlign = o.a || 'left'; ctx.textBaseline = o.b || 'alphabetic'; ctx.fillText(s, x, y); }
+function sky(v) { const { ctx, W, H } = v; const gr = ctx.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#DFF4F5'); gr.addColorStop(1, '#F7FBFB'); ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H); }
+function bars(ctx, x, y, w, items, max) {
+  items.forEach((it, i) => {
+    const yy = y + i * 24;
+    txt(ctx, it[0], x, yy + 13, { s: 13 }); rr(ctx, x + 70, yy + 2, w, 14, 7); ctx.fillStyle = '#FFFFFFAA'; ctx.fill();
+    const ww = Math.max(0, Math.min(1, it[1] / max)) * w; if (ww > 0.5) { rr(ctx, x + 70, yy + 2, ww, 14, 7); ctx.fillStyle = it[2]; ctx.fill(); }
+    txt(ctx, fmt(it[1], 1) + ' J', x + 76 + w, yy + 13, { s: 13 });
+  });
+}
+const rng = (id, lab, min, max, step, val, unit) => `<div class="rng"><label for="${id}">${lab}<output id="${id}o">${val} ${unit}</output></label><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}"></div>`;
+function bindRng(host, id, unit, dec, on) { const el = host.querySelector('#' + id), out = host.querySelector('#' + id + 'o'); const upd = () => { out.textContent = fmt(+el.value, dec) + ' ' + unit; on(+el.value); }; el.addEventListener('input', upd); upd(); return el; }
+
+/* ---------------- SIM 1: usaha ---------------- */
+function simWork(host, o) {
+  const ch = o.mode === 'challenge', pv = o.mode === 'preview';
+  const p = ch ? { F: 50, d: 8, th: 0 } : { F: 50, d: 4, th: 0 };
+  host.innerHTML = pv ? '' : `<div class="ctrls">${ch ? '' : rng('wF', 'Gaya F', 10, 100, 5, p.F, 'N') + rng('wd', 'Jarak d', 0, 10, 0.5, p.d, 'm')}${rng('wt', 'Sudut tali θ', 0, 90, ch ? 1 : 15, p.th, '°')}</div>
+  ${ch ? '' : '<div class="btns"><button class="btn ghost mini" data-p="50,0,90">Tahan diam</button><button class="btn ghost mini" data-p="50,5,90">Bawa mendatar</button><button class="btn ghost mini" data-p="50,5,0">Tarik mendatar</button><button class="btn ghost mini" data-p="50,5,60">Tarik miring</button></div>'}
+  <div class="btns"><button class="btn coral" id="wGo">Jalankan</button>${ch ? '' : '<button class="btn" id="wRec" disabled>Catat data</button>'}</div>`;
+  const v = canvasIn(host, 300); v.c.setAttribute('aria-label', 'Kotak ditarik tali bergaya F dengan sudut θ terhadap lantai; meter menunjukkan energi yang diterima kotak dan rasa lelah penarik');
+  const s = { pos: 0, run: false, E: 0, fat: 0, tt: 0, res: null };
+  const reset = () => { s.pos = 0; s.E = 0; s.fat = 0; s.tt = 0; s.run = false; s.res = null; const r = host.querySelector('#wRec'); if (r) r.disabled = true; };
+  if (!pv) {
+    if (!ch) { bindRng(host, 'wF', 'N', 0, (x) => { p.F = x; reset(); }); bindRng(host, 'wd', 'm', 1, (x) => { p.d = x; reset(); }); }
+    bindRng(host, 'wt', '°', 0, (x) => { p.th = x; reset(); });
+    host.querySelectorAll('[data-p]').forEach((b) => b.addEventListener('click', () => { const [F, d, th] = b.dataset.p.split(',').map(Number); [['wF', F], ['wd', d], ['wt', th]].forEach(([id, val]) => { const el = host.querySelector('#' + id); el.value = val; el.dispatchEvent(new Event('input')); }); }));
+    host.querySelector('#wGo').addEventListener('click', () => { reset(); s.run = true; });
+    const rec = host.querySelector('#wRec'); if (rec) rec.addEventListener('click', () => { if (s.res) { o.onRow({ ...s.res }); rec.disabled = true; } });
+  } else { p.d = 0; p.th = 90; s.run = true; }
+  loop((dt) => {
+    if (s.run) {
+      const c = Math.cos(p.th * RAD);
+      s.fat += p.F * dt * 0.5; s.tt += dt;
+      if (p.d === 0) { if (s.tt >= 2.5) fin(); } else { const ds = Math.min(2 * dt, p.d - s.pos); s.pos += ds; s.E += p.F * c * ds; if (s.pos >= p.d - 1e-9) fin(); }
+    }
+    draw();
+  });
+  function fin() {
+    s.run = false; s.E = p.F * p.d * Math.cos(p.th * RAD); if (Math.abs(s.E) < 1e-6) s.E = 0;
+    s.res = { F: p.F, d: p.d, th: p.th, E: Math.round(s.E * 10) / 10 };
+    const r = host.querySelector('#wRec'); if (r) r.disabled = false;
+    o.onResult && o.onResult(s.res);
+    if (pv) setTimeout(() => { s.fat = 0; s.tt = 0; s.run = true; }, 1500);
+  }
+  function draw() {
+    const { ctx, W, H } = v; sky(v);
+    const gy = H - 56, x0 = 30, sc = (W - 60) / 12;
+    ctx.fillStyle = '#EBCC50'; ctx.fillRect(0, gy, W, H - gy); ctx.fillStyle = '#1B2147'; ctx.fillRect(0, gy, W, 3);
+    for (let m = 0; m <= 12; m += 2) { const x = x0 + m * sc; ctx.fillRect(x, gy, 2, 10); txt(ctx, m + ' m', x, gy + 28, { s: 12, a: 'center', w: 500 }); }
+    const bw = 64, bh = 54, bx = x0 + (1 + s.pos) * sc - bw / 2, by = gy - bh;
+    ctx.fillStyle = '#1B214722'; ctx.beginPath(); ctx.ellipse(bx + bw / 2, gy + 2, bw * 0.55, 5, 0, 0, 7); ctx.fill();
+    rr(ctx, bx, by, bw, bh, 6); ctx.fillStyle = '#F2B84B'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#1B2147'; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(bx, by + bh / 2); ctx.lineTo(bx + bw, by + bh / 2); ctx.lineWidth = 2; ctx.stroke();
+    if (p.d > 0 && !pv) { ctx.setLineDash([8, 6]); ctx.strokeStyle = '#1B214780'; ctx.strokeRect(x0 + (1 + p.d) * sc - bw / 2, by, bw, bh); ctx.setLineDash([]); }
+    const ax = bx + bw, ay = by + bh * 0.35, L = 40 + p.F * 1.1, a = p.th * RAD;
+    const ex = ax + Math.cos(a) * L, ey = ay - Math.sin(a) * L;
+    ctx.strokeStyle = '#1B2147'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(ax + Math.cos(a) * (L + 30), ay - Math.sin(a) * (L + 30)); ctx.stroke();
+    ctx.fillStyle = '#FFECA1'; ctx.beginPath(); ctx.arc(ax + Math.cos(a) * (L + 38), ay - Math.sin(a) * (L + 38), 11, 0, 7); ctx.fill(); ctx.stroke();
+    arrow(ctx, ax, ay, ex, ey, '#E14B52', 6);
+    txt(ctx, `F = ${p.F} N`, (ax + ex) / 2 - Math.sin(a) * 14, (ay + ey) / 2 - Math.cos(a) * 14 - 4, { s: 14, w: 700, c: '#B8292F', a: 'center' });
+    if (p.th > 0) { ctx.strokeStyle = '#1B2147'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(ax, ay, 30, -a, 0); ctx.stroke(); txt(ctx, `θ = ${p.th}°`, ax + 36, ay + 4, { s: 13 }); }
+    if (p.d > 0) arrow(ctx, x0 + sc - bw / 2, gy + 40, x0 + (1 + p.d) * sc - bw / 2, gy + 40, '#1B2147', 3);
+    if (pv) return;
+    rr(ctx, W - 214, 12, 202, 104, 12); ctx.fillStyle = '#FFFFFFE6'; ctx.fill();
+    txt(ctx, 'Energi diterima kotak', W - 202, 32, { s: 13 }); txt(ctx, fmt(s.E, 1) + ' J', W - 202, 58, { s: 24, w: 800 });
+    txt(ctx, 'Rasa lelah penarik', W - 202, 82, { s: 13 }); rr(ctx, W - 202, 90, 178, 12, 6); ctx.fillStyle = '#E4E6EA'; ctx.fill();
+    const fw = Math.min(1, s.fat / 150) * 178; if (fw > 1) { rr(ctx, W - 202, 90, fw, 12, 6); ctx.fillStyle = '#FB6C71'; ctx.fill(); }
+  }
+  return {};
+}
+
+/* ---------------- SIM 2: mangkuk ---------------- */
+function simBowl(host, o) {
+  const pv = o.mode === 'preview';
+  const p = { h: 4, mu: pv ? 0.06 : 0.1, m: 2 }, k = 0.2;
+  host.innerHTML = pv ? '' : `<div class="ctrls">${rng('bh', 'Tinggi awal', 1, 5, 0.5, p.h, 'm')}${rng('bmu', 'Kekasaran μ', 0, 0.3, 0.02, p.mu, '')}${rng('bm', 'Massa bola', 1, 5, 1, p.m, 'kg')}</div>
+  <div class="btns"><button class="btn coral" id="bGo">Mulai</button><button class="btn ghost" id="bRe">Ulangi</button><button class="btn" id="bRec">Catat sekarang</button></div>`;
+  const v = canvasIn(host, 320); v.c.setAttribute('aria-label', 'Bola berayun di dalam mangkuk; diagram batang menunjukkan energi kinetik, potensial, termal, dan total');
+  const s = {};
+  const reset = () => { s.x = -Math.sqrt(p.h / k); s.v = 0; s.Q = 0; s.t = 0; s.run = pv; s.still = false; s.E0 = p.m * g * p.h; s.id = (S.ms.m2.run = (S.ms.m2.run || 0) + 1); };
+  reset();
+  if (!pv) {
+    bindRng(host, 'bh', 'm', 1, (x) => { p.h = x; reset(); }); bindRng(host, 'bmu', '', 2, (x) => { p.mu = x; reset(); }); bindRng(host, 'bm', 'kg', 0, (x) => { p.m = x; reset(); });
+    const go = host.querySelector('#bGo');
+    go.addEventListener('click', () => { if (s.still) reset(); s.run = !s.run; go.textContent = s.run ? 'Jeda' : 'Lanjut'; });
+    host.querySelector('#bRe').addEventListener('click', () => { reset(); go.textContent = 'Mulai'; });
+    host.querySelector('#bRec').addEventListener('click', () => { const e = en(); o.onRow({ mu: p.mu, t: Math.round(s.t * 10) / 10, Ek: e.Ek, Ep: e.Ep, Q: s.Q, still: s.still, run: s.id, h: p.h }); });
+  }
+  const en = () => ({ Ek: 0.5 * p.m * s.v * s.v, Ep: p.m * g * k * s.x * s.x });
+  loop((dt) => {
+    if (s.run && !s.still) {
+      const n = 40, h = dt / n;
+      for (let i = 0; i < n; i++) {
+        const sl = 2 * k * s.x, nn = Math.sqrt(1 + sl * sl), sn = sl / nn, cs = 1 / nn;
+        let a = -g * sn;
+        if (s.v !== 0) a -= p.mu * g * cs * Math.sign(s.v);
+        else if (Math.abs(sn) <= p.mu * cs) { s.still = p.mu > 0; break; } else a -= p.mu * g * cs * Math.sign(-sn);
+        const nv = s.v + a * h;
+        const vm = (s.v !== 0 && Math.sign(nv) !== Math.sign(s.v)) ? 0 : nv;
+        const va = (s.v + vm) / 2;
+        s.Q += p.mu * p.m * g * cs * Math.abs(va) * h;
+        s.x += va * cs * h; s.v = vm; s.t += h;
+      }
+      if (p.mu > 0 && Math.abs(s.v) < 0.004 && Math.abs(s.x) < 0.03) { s.still = true; s.v = 0; }
+      if (s.still) { const e = en(); s.Q = Math.max(0, s.E0 - e.Ek - e.Ep); if (pv) setTimeout(reset, 1800); else { const go = host.querySelector('#bGo'); if (go) go.textContent = 'Mulai lagi'; } }
+    }
+    draw();
+  });
+  function draw() {
+    const { ctx, W, H } = v; sky(v);
+    const sc = Math.min((W - 40) / 11.2, (H - 120) / 5.4), cx = W / 2, by = H - 24;
+    const X = (x) => cx + x * sc, Y = (y) => by - y * sc;
+    const heat = Math.min(1, s.Q / (s.E0 || 1));
+    ctx.beginPath(); for (let x = -5.2; x <= 5.2; x += 0.05) { const px = X(x), py = Y(k * x * x); x === -5.2 ? ctx.moveTo(px, py) : ctx.lineTo(px, py); }
+    ctx.lineTo(X(5.2), by + 20); ctx.lineTo(X(-5.2), by + 20); ctx.closePath(); ctx.fillStyle = '#EBCC50'; ctx.fill();
+    ctx.beginPath(); for (let x = -5.2; x <= 5.2; x += 0.05) { const px = X(x), py = Y(k * x * x); x === -5.2 ? ctx.moveTo(px, py) : ctx.lineTo(px, py); }
+    ctx.lineWidth = 6; ctx.strokeStyle = `rgb(${27 + heat * 224},${33 + heat * 75},${71 + heat * 42})`; ctx.stroke();
+    ctx.setLineDash([6, 6]); ctx.strokeStyle = '#1B214766'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(X(-5.3), Y(p.h)); ctx.lineTo(X(-Math.sqrt(p.h / k)) - 4, Y(p.h)); ctx.stroke(); ctx.setLineDash([]);
+    txt(ctx, `h = ${fmt(p.h, 1)} m`, X(-5.3), Y(p.h) - 6, { s: 12 });
+    const r = 8 + p.m * 2, y = k * s.x * s.x, sl = 2 * k * s.x, nn = Math.sqrt(1 + sl * sl);
+    const bx = X(s.x) - (sl / nn) * r, byy = Y(y) - (1 / nn) * r;
+    ctx.beginPath(); ctx.arc(bx, byy, r, 0, 7); ctx.fillStyle = '#FB6C71'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#1B2147'; ctx.stroke();
+    if (pv) return;
+    const e = en(), bw = Math.max(80, Math.min(220, W - 200));
+    rr(ctx, 10, 8, bw + 150, 106, 12); ctx.fillStyle = '#FFFFFFE6'; ctx.fill();
+    bars(ctx, 20, 14, bw, [['Kinetik', e.Ek, '#6EDDE5'], ['Potensial', e.Ep, '#EBCC50'], ['Termal', s.Q, '#FB6C71'], ['Total', e.Ek + e.Ep + s.Q, '#1B2147']], s.E0);
+    txt(ctx, `t = ${fmt(s.t, 1)} s`, W - 12, 26, { s: 14, a: 'right', w: 700 });
+    if (s.still) txt(ctx, 'Bola diam', W - 12, 46, { s: 13, a: 'right', c: '#B8292F' });
+  }
+  return {};
+}
+
+/* ---------------- SIM 2E: roller coaster ---------------- */
+function simCoaster(host, o) {
+  const p = { H: 4.0 }, m = 100, top = 15, Qtop = 1500;
+  host.innerHTML = `<div class="ctrls">${rng('cH', 'Tinggi awal H', 3, 7, 0.1, p.H, 'm')}</div><div class="btns"><button class="btn coral" id="cGo">Luncurkan</button></div>`;
+  const v = canvasIn(host, 300); v.c.setAttribute('aria-label', 'Lintasan roller coaster dengan bukit awal setinggi H dan bukit kedua setinggi 3 meter');
+  const yf = (x) => (x <= 1 ? p.H : x <= 7 ? p.H * (1 + Math.cos(Math.PI * (x - 1) / 6)) / 2 : x < 12 ? 0 : x <= 18 ? 3 * (1 - Math.cos(2 * Math.PI * (x - 12) / 6)) / 2 : 0);
+  const dy = (x) => (yf(x + 1e-4) - yf(x - 1e-4)) / 2e-4;
+  const s = {};
+  const reset = () => { s.x = 0.9; s.v = 0; s.Q = 0; s.run = false; s.out = null; let L = 0; for (let x = 0.9; x < top; x += 0.01) L += Math.hypot(0.01, yf(x + 0.01) - yf(x)); s.f = Qtop / L; s.maxx = 0.9; };
+  bindRng(host, 'cH', 'm', 1, (x) => { p.H = x; reset(); });
+  host.querySelector('#cGo').addEventListener('click', () => { reset(); s.v = 0.6; s.run = true; });
+  loop((dt) => {
+    if (s.run) {
+      const n = 40, h = dt / n;
+      for (let i = 0; i < n; i++) {
+        const sl = dy(s.x), nn = Math.sqrt(1 + sl * sl), sn = sl / nn, cs = 1 / nn;
+        let a = -g * sn; if (s.v !== 0) a -= (s.f / m) * Math.sign(s.v); else if (Math.abs(g * sn) <= s.f / m) { a = 0; } else a -= (s.f / m) * Math.sign(-sn);
+        const nv = s.v + a * h, vm = (s.v !== 0 && Math.sign(nv) !== Math.sign(s.v)) ? 0 : nv, va = (s.v + vm) / 2;
+        s.Q += s.f * Math.abs(va) * h; s.x += va * cs * h; s.v = vm; s.maxx = Math.max(s.maxx, s.x);
+        if (s.x > top + 0.05 && !s.out) { s.out = 'pass'; }
+        if (s.v === 0 && Math.abs(g * sn) <= s.f / m) { s.run = false; if (!s.out) s.out = s.x > top ? 'pass' : 'fail'; break; }
+        if (s.x >= 25) { s.x = 25; s.v = 0; s.run = false; break; }
+        if (!s.out && s.v <= 0 && s.x < top && s.x > 8) { s.out = 'fail'; }
+        if (s.out === 'fail' && s.x < 9.5 && s.v <= 0) { s.run = false; break; }
+      }
+      if (!s.run && s.out) o.onResult({ H: p.H, pass: s.out === 'pass', ok: s.out === 'pass' && p.H <= 5.0 + 1e-9 });
+    }
+    draw();
+  });
+  reset();
+  function draw() {
+    const { ctx, W, H } = v; sky(v);
+    const sc = Math.min((W - 30) / 26, (H - 110) / 7.2), x0 = 15, by = H - 22;
+    const X = (x) => x0 + x * sc, Y = (y) => by - y * sc;
+    ctx.beginPath(); ctx.moveTo(X(0), by + 30); for (let x = 0; x <= 26; x += 0.1) ctx.lineTo(X(x), Y(yf(x))); ctx.lineTo(X(26), by + 30); ctx.closePath(); ctx.fillStyle = '#EBCC50'; ctx.fill();
+    ctx.beginPath(); for (let x = 0; x <= 26; x += 0.1) x === 0 ? ctx.moveTo(X(x), Y(yf(x))) : ctx.lineTo(X(x), Y(yf(x))); ctx.lineWidth = 6; ctx.strokeStyle = '#1B2147'; ctx.stroke();
+    txt(ctx, '3 m', X(top), Y(3) - 10, { s: 13, a: 'center', w: 700 }); txt(ctx, `H = ${fmt(p.H, 1)} m`, X(0.2), Y(p.H) - 10, { s: 13, w: 700 });
+    const sl = dy(s.x), nn = Math.sqrt(1 + sl * sl), cx = X(s.x) - (sl / nn) * 12, cy = Y(yf(s.x)) - 12 / nn;
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(-Math.atan(sl)); rr(ctx, -20, -12, 40, 22, 6); ctx.fillStyle = '#FB6C71'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#1B2147'; ctx.stroke(); ctx.restore();
+    const Ek = 0.5 * m * s.v * s.v, Ep = m * g * yf(s.x), bw = Math.max(80, Math.min(200, W - 260));
+    rr(ctx, W - bw - 160, 8, bw + 150, 106, 12); ctx.fillStyle = '#FFFFFFE6'; ctx.fill();
+    bars(ctx, W - bw - 150, 14, bw, [['Kinetik', Ek, '#6EDDE5'], ['Potensial', Ep, '#EBCC50'], ['Termal', s.Q, '#FB6C71'], ['Total', Ek + Ep + s.Q, '#1B2147']], m * g * 7);
+  }
+  return {};
+}
+
+/* ---------------- SIM 3: seluncuran ---------------- */
+const LANES = [['Curam 60°', '#E14B52', 'st', 60], ['Landai 20°', '#C99A10', 'st', 20], ['Lengkung', '#1A9AA6', 'arc', 0]];
+function lanePath(kind, ang, h) {
+  const N = 1200, P = [];
+  for (let i = 0; i <= N; i++) { const u = i / N; if (kind === 'st') { const xe = h / Math.tan(ang * RAD); P.push([u * xe, h - u * h]); } else { const al = u * Math.PI / 2; P.push([h * (1 - Math.cos(al)), h * (1 - Math.sin(al))]); } }
+  const T = [0]; let t = 0;
+  for (let i = 1; i <= N; i++) { const ds = Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); const ym = (P[i][1] + P[i - 1][1]) / 2; t += ds / Math.sqrt(2 * g * Math.max(1e-9, h - ym)); T.push(t); }
+  return { P, T, tEnd: t, vEnd: Math.sqrt(2 * g * h) };
+}
+function simSlide(host, o) {
+  const ch = o.mode === 'challenge', pv = o.mode === 'preview';
+  const p = { h: ch ? 2.0 : 3, m: 30, lane: 0 };
+  host.innerHTML = pv ? '' : `<div class="ctrls">${rng('sh', 'Ketinggian h', 1, 6, ch ? 0.1 : 0.5, p.h, 'm')}${ch ? `<div><span class="f" style="font-weight:600">Bentuk lintasan</span><div class="row">${LANES.map((l, i) => `<label class="opt" style="padding:6px 10px"><input type="radio" name="sl" value="${i}" ${i === 0 ? 'checked' : ''}>${l[0]}</label>`).join('')}</div></div>` : rng('sm', 'Massa anak', 10, 80, 10, p.m, 'kg')}</div>
+  <div class="btns"><button class="btn coral" id="sGo">${ch ? 'Uji seluncuran' : 'Mulai lomba'}</button>${ch ? '' : '<button class="btn" id="sRec" disabled>Catat hasil lomba</button>'}</div><div class="note" id="sOut" aria-live="polite"></div>`;
+  const v = canvasIn(host, 300); v.c.setAttribute('aria-label', 'Tiga seluncuran dari menara yang sama: curam, landai, dan melengkung; bola anak meluncur bersamaan');
+  const s = { t: 0, run: false, paths: [], done: false };
+  const build = () => { s.paths = LANES.map((l) => lanePath(l[2], l[3], p.h)); s.t = 0; s.run = false; s.done = false; const r = host.querySelector('#sRec'); if (r) r.disabled = true; const out = host.querySelector('#sOut'); if (out) out.textContent = ''; };
+  build();
+  const active = () => (ch ? [p.lane] : [0, 1, 2]);
+  if (!pv) {
+    bindRng(host, 'sh', 'm', 1, (x) => { p.h = x; build(); });
+    if (!ch) bindRng(host, 'sm', 'kg', 0, (x) => { p.m = x; build(); });
+    host.querySelectorAll('input[name=sl]').forEach((r) => r.addEventListener('change', () => { p.lane = +r.value; build(); }));
+    host.querySelector('#sGo').addEventListener('click', () => { build(); s.run = true; });
+    const rec = host.querySelector('#sRec');
+    if (rec) rec.addEventListener('click', () => { s.paths.forEach((pa, i) => o.onRow({ lane: LANES[i][0], m: p.m, h: p.h, v: Math.round(pa.vEnd * 100) / 100, t: Math.round(pa.tEnd * 100) / 100 })); rec.disabled = true; });
+  } else s.run = true;
+  loop((dt) => {
+    if (s.run) {
+      s.t += dt; const tmax = Math.max(...active().map((i) => s.paths[i].tEnd));
+      if (s.t >= tmax + 0.6) {
+        s.run = false; s.done = true;
+        if (pv) { setTimeout(() => { s.t = 0; s.run = true; }, 1500); }
+        else {
+          const out = host.querySelector('#sOut');
+          out.textContent = active().map((i) => `${LANES[i][0]}: v = ${fmt(s.paths[i].vEnd, 2)} m/s, waktu ${fmt(s.paths[i].tEnd, 2)} s`).join(' · ');
+          const r = host.querySelector('#sRec'); if (r) r.disabled = false;
+          if (ch) o.onResult({ lane: p.lane, h: p.h, v: s.paths[p.lane].vEnd, t: s.paths[p.lane].tEnd });
+        }
+      }
+    }
+    draw();
+  });
+  function pos(pa, t) {
+    if (t >= pa.tEnd) { const last = pa.P[pa.P.length - 1]; return [last[0], 0, true]; }
+    let lo = 0, hi = pa.T.length - 1; while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (pa.T[mid] <= t) lo = mid; else hi = mid; }
+    const f = (t - pa.T[lo]) / ((pa.T[hi] - pa.T[lo]) || 1); return [pa.P[lo][0] + f * (pa.P[hi][0] - pa.P[lo][0]), pa.P[lo][1] + f * (pa.P[hi][1] - pa.P[lo][1]), false];
+  }
+  function draw() {
+    const { ctx, W, H } = v; sky(v);
+    const sc = Math.min((W - 70) / (p.h / Math.tan(20 * RAD) + 0.6), (H - 110) / p.h), x0 = 46, by = H - 26;
+    const X = (x) => x0 + x * sc, Y = (y) => by - y * sc;
+    ctx.fillStyle = '#EBCC50'; ctx.fillRect(0, by, W, H - by); ctx.fillStyle = '#1B2147'; ctx.fillRect(0, by, W, 3);
+    rr(ctx, X(0) - 26, Y(p.h), 26, p.h * sc, 4); ctx.fillStyle = '#AFE7E9'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#1B2147'; ctx.stroke();
+    txt(ctx, `h = ${fmt(p.h, 1)} m`, X(0) - 30, Y(p.h) - 8, { s: 13, w: 700 });
+    s.paths.forEach((pa, i) => {
+      const on = active().includes(i);
+      ctx.beginPath(); pa.P.forEach((q, j) => (j ? ctx.lineTo(X(q[0]), Y(q[1])) : ctx.moveTo(X(q[0]), Y(q[1])))); ctx.lineWidth = on ? 6 : 3; ctx.strokeStyle = on ? LANES[i][1] : LANES[i][1] + '55'; ctx.stroke();
+      const ly = 48 + i * 22, lx = W - 140; ctx.fillStyle = on ? LANES[i][1] : LANES[i][1] + '55'; ctx.fillRect(lx, ly - 4, 26, 6); txt(ctx, LANES[i][0], lx + 32, ly + 2, { s: 14, w: 700, c: '#1B2147' });
+    });
+    const r = 7 + p.m / 10;
+    active().forEach((i) => { const q = pos(s.paths[i], s.t); const x = X(q[0]); ctx.beginPath(); ctx.arc(x, Y(q[1]) - r, r, 0, 7); ctx.fillStyle = LANES[i][1]; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#1B2147'; ctx.stroke(); });
+    if (!pv) txt(ctx, `t = ${fmt(Math.min(s.t, 9.9), 2)} s`, W - 12, 24, { s: 15, w: 700, a: 'right' });
+  }
+  return {};
+}
+
+/* ---------------- SIM 4: rem ---------------- */
+function carShape(ctx, x, y, w, col) {
+  const h = w * 0.38; ctx.save(); ctx.translate(x, y);
+  ctx.beginPath(); ctx.moveTo(-w / 2, -h * 0.25); ctx.lineTo(-w / 2, -h * 0.62); ctx.lineTo(-w * 0.22, -h * 0.66); ctx.lineTo(-w * 0.08, -h); ctx.lineTo(w * 0.22, -h); ctx.lineTo(w * 0.36, -h * 0.66); ctx.lineTo(w / 2, -h * 0.58); ctx.lineTo(w / 2, -h * 0.25); ctx.closePath();
+  ctx.fillStyle = col; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#1B2147'; ctx.stroke();
+  rr(ctx, -w * 0.04, -h * 0.92, w * 0.24, h * 0.24, 3); ctx.fillStyle = '#AFE7E9'; ctx.fill(); ctx.lineWidth = 2; ctx.stroke();
+  [-w * 0.28, w * 0.28].forEach((wx) => { ctx.beginPath(); ctx.arc(wx, -h * 0.22, h * 0.24, 0, 7); ctx.fillStyle = '#1B2147'; ctx.fill(); ctx.beginPath(); ctx.arc(wx, -h * 0.22, h * 0.09, 0, 7); ctx.fillStyle = '#F1F2F2'; ctx.fill(); });
+  ctx.restore();
+}
+function niceStep(span) { const raw = span / 6, e = 10 ** Math.floor(Math.log10(raw)); return [1, 2, 5, 10].map((k) => k * e).find((k) => k >= raw); }
+function simBrake(host, o) {
+  const ch = o.mode === 'challenge', pv = o.mode === 'preview';
+  const p = ch ? { v: 40, m: 1200, F: 6000 } : { v: 40, m: 1200, F: 6000 };
+  const SIGNS = [20, 25, 30, 40];
+  host.innerHTML = pv ? '' : (ch ? `<div class="ctrls"><div><span style="font-weight:600">Batas kecepatan di rambu</span><div class="row">${SIGNS.map((x) => `<label class="opt" style="padding:6px 10px"><input type="radio" name="sg" value="${x}" ${x === 40 ? 'checked' : ''}>${x} km/jam</label>`).join('')}</div></div></div>`
+    : `<div class="ctrls">${rng('kv', 'Kecepatan', 10, 80, 5, p.v, 'km/jam')}${rng('km', 'Massa mobil', 800, 2000, 100, p.m, 'kg')}${rng('kF', 'Gaya rem', 3000, 12000, 500, p.F, 'N')}</div>`)
+    + `<div class="btns"><button class="btn coral" id="kGo">Rem!</button>${ch ? '' : '<button class="btn" id="kRec" disabled>Catat data</button>'}</div><div class="note" id="kOut" aria-live="polite"></div>`;
+  const v = canvasIn(host, 260); v.c.setAttribute('aria-label', 'Mobil melaju lalu direm di garis kuning; penggaris menunjukkan jarak pengereman');
+  const s = {};
+  const reset = () => { s.t = 0; s.run = false; s.x = -0.8 * p.v / 3.6; s.vv = p.v / 3.6; s.braking = false; s.d = null; const r = host.querySelector('#kRec'); if (r) r.disabled = true; };
+  reset();
+  if (!pv) {
+    if (!ch) { bindRng(host, 'kv', 'km/jam', 0, (x) => { p.v = x; reset(); }); bindRng(host, 'km', 'kg', 0, (x) => { p.m = x; reset(); }); bindRng(host, 'kF', 'N', 0, (x) => { p.F = x; reset(); }); }
+    else host.querySelectorAll('input[name=sg]').forEach((r) => r.addEventListener('change', () => { p.v = +r.value; reset(); }));
+    host.querySelector('#kGo').addEventListener('click', () => { reset(); s.run = true; });
+    const rec = host.querySelector('#kRec'); if (rec) rec.addEventListener('click', () => { o.onRow({ v: p.v, m: p.m, F: p.F, d: Math.round(s.d * 100) / 100, Ek: Math.round(0.5 * p.m * (p.v / 3.6) ** 2) }); rec.disabled = true; });
+  } else s.run = true;
+  loop((dt) => {
+    if (s.run) {
+      const a = p.F / p.m;
+      if (!s.braking) { s.x += s.vv * dt; if (s.x >= 0) { s.braking = true; s.x = 0; } }
+      else { const nv = Math.max(0, s.vv - a * dt); s.x += (s.vv + nv) / 2 * dt; s.vv = nv; if (nv === 0) { s.run = false; s.d = (p.v / 3.6) ** 2 / (2 * a); s.x = s.d; done(); } }
+    }
+    draw();
+  });
+  function done() {
+    if (pv) { setTimeout(() => { reset(); s.run = true; }, 1600); return; }
+    const Ek = 0.5 * p.m * (p.v / 3.6) ** 2, out = host.querySelector('#kOut');
+    out.textContent = `Jarak pengereman ${fmt(s.d, 2)} m · Ek awal ${fmt(Ek, 0)} J · waktu ${fmt((p.v / 3.6) / (p.F / p.m), 2)} s`;
+    const r = host.querySelector('#kRec'); if (r) r.disabled = false;
+    if (ch) o.onResult({ v: p.v, d: s.d, ok: s.d <= 5 });
+  }
+  function draw() {
+    const { ctx, W, H } = v; sky(v);
+    const dmax = (p.v / 3.6) ** 2 / (2 * p.F / p.m), pre = 0.8 * p.v / 3.6 + 3;
+    const span = ch ? 16 : Math.max(14, dmax * 1.25 + 4), x0 = 24 + pre / (pre + span) * (W - 48), sc = (W - 48) / (pre + span);
+    const gy = H - 70;
+    ctx.fillStyle = '#C9CDCD'; ctx.fillRect(0, gy, W, 46); ctx.fillStyle = '#FFECA1'; ctx.fillRect(0, gy - 10, W, 10); ctx.fillStyle = '#1B2147'; ctx.fillRect(0, gy - 10, W, 2);
+    if (ch) { for (let i = 0; i < 4; i++) { ctx.fillStyle = '#FFFFFF'; ctx.fillRect(x0 + (5 + 0.3 + i * 0.4) * sc, gy + 3, 0.22 * sc, 40); } txt(ctx, 'Zebra cross', x0 + 5.2 * sc, gy - 70, { s: 13, w: 700 }); [0, 1].forEach((k) => { const kx = x0 + (6.6 + k * 0.8) * sc; ctx.beginPath(); ctx.arc(kx, gy - 48, 7, 0, 7); ctx.fillStyle = '#FFECA1'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#1B2147'; ctx.stroke(); rr(ctx, kx - 7, gy - 40, 14, 26, 5); ctx.fillStyle = k ? '#FB6C71' : '#6EDDE5'; ctx.fill(); ctx.stroke(); }); }
+    ctx.fillStyle = '#EBCC50'; ctx.fillRect(x0 - 2, gy, 5, 46); txt(ctx, 'Mulai mengerem', x0 + 6, gy - 16, { s: 12, w: 600 });
+    if (s.braking || s.d != null) { ctx.fillStyle = '#1B214755'; ctx.fillRect(x0, gy + 30, Math.max(0, s.x * sc), 6); }
+    const st = niceStep(span); ctx.fillStyle = '#1B2147';
+    for (let m = 0; m <= span; m += st) { const x = x0 + m * sc; if (x > W - 10) break; ctx.fillRect(x, gy + 46, 2, 8); txt(ctx, m + ' m', x, gy + 64, { s: 12, a: 'center', w: 500 }); }
+    const cw = Math.max(70, Math.min(110, 4.4 * sc));
+    carShape(ctx, x0 + s.x * sc - cw / 2, gy + 26, cw, '#FB6C71');
+    if (s.d != null && !pv) { arrow(ctx, x0, 20, x0 + s.d * sc, 20, '#1B2147', 3); txt(ctx, `d = ${fmt(s.d, 2)} m`, x0 + s.d * sc / 2, 14, { s: 14, w: 700, a: 'center' }); }
+    if (!pv) txt(ctx, `${p.v} km/jam`, W - 12, 44, { s: 14, w: 700, a: 'right' });
+  }
+  return {};
+}
+const SIMS = { work: simWork, bowl: simBowl, slide: simSlide, brake: simBrake };
+
+/* ---------------- render: umum ---------------- */
+function renderStats() {
+  const done = M.filter((m) => ms(m.id).done).length;
+  document.getElementById('stats').innerHTML = `<span class="chip">Penjelajah: <b>${esc(S.name || 'tanpa nama')}</b></span><span class="chip"><b>${S.xp}</b> XP</span><span class="chip">Misi <b>${done}/4</b></span><span class="chip">Lencana <b>${done + (S.post && TEST.every((it, i) => classify(it, S.post[i]) === 'p') ? 1 : 0)}/5</b></span>`;
+}
+function go(view) { stopSim(); S.view = view; save(); render(); window.scrollTo({ top: 0 }); }
+function render() {
+  stopSim(); renderStats();
+  const v = S.view;
+  if (v.s === 'mission') return renderMission();
+  if (v.s === 'test') return renderTest();
+  if (v.s === 'report') return renderReport();
+  renderHome();
+}
+function renderHome() {
+  const allDone = M.every((m) => ms(m.id).done);
+  const st = (i) => { const d = ms(M[i].id).done; return d ? 'done' : unlocked(i) ? 'cur' : ''; };
+  const nodes = [
+    `<li class="${S.pre ? 'done' : 'cur'}"><button class="node" data-go="pre" aria-label="Tes awal">T1</button><span class="lbl">Tes awal</span></li>`,
+    ...M.map((m, i) => `<li class="${st(i)}"><button class="node" data-mis="${i}" ${unlocked(i) ? '' : 'disabled'} aria-label="Misi ${m.no}">${m.no}</button><span class="lbl">${m.title}</span></li>`),
+    `<li class="${S.post ? 'done' : allDone ? 'cur' : ''}"><button class="node" data-go="post" ${allDone ? '' : 'disabled'} aria-label="Tes akhir">T2</button><span class="lbl">Tes akhir dan laporan</span></li>`,
+  ];
+  app.innerHTML = `<section class="band hero"><div class="wrap">
+  <h1>Misi Energi: Usaha dan Energi</h1>
+  <p class="lead">Empat misi laboratorium virtual. Di setiap misi kamu mengamati dan menebak (Science), bereksperimen dengan simulasi (Technology), menemukan pola dari datamu (Mathematics), merancang solusi (Engineering), lalu membangun konsepmu sendiri.</p>
+  <ol class="track">${nodes.join('')}</ol>
+  <form class="start" id="nameF"><div><label class="f" for="nm">Nama penjelajah</label><input type="text" id="nm" maxlength="40" value="${esc(S.name)}" placeholder="Tulis namamu"></div><button class="btn" type="submit">Simpan nama</button></form>
+  </div></section>
+  <section class="band"><div class="wrap"><div class="cards">${M.map((m, i) => { const x = ms(m.id); const k = stIdx(x.st); return `<div class="card"><span class="tag">Misi ${m.no} · ${m.short}</span><h3>${m.title}</h3><div class="mc" aria-hidden="true"><i style="width:${x.done ? 100 : k * 20}%"></i></div><p class="note">${x.done ? 'Selesai · lencana ' + m.badge : unlocked(i) ? 'Tahap ' + STAGES[k][1] : S.pre ? 'Selesaikan misi sebelumnya dulu' : 'Kerjakan tes awal dulu'}</p><button class="btn ${x.done ? 'ghost' : 'coral'}" data-mis="${i}" ${unlocked(i) ? '' : 'disabled'}>${x.done ? 'Buka lagi' : 'Masuk misi'}</button></div>`; }).join('')}</div>
+  <div class="row" style="margin-top:18px">${S.post ? '<button class="btn mus" data-go="report">Lihat laporan</button>' : ''}<button class="btn ghost" id="reset">Mulai dari awal</button></div>
+  <p class="foot" style="margin-top:18px">Selaras dengan CP Fisika Fase F (menganalisis hubungan gerak dan gaya; konteks pendalaman Usaha dan Energi, Panduan Mata Pelajaran Fisika 2025 hlm. 10 dan 13). Kemajuanmu tersimpan di peramban ini.</p></div></section>`;
+  app.querySelector('#nameF').addEventListener('submit', (e) => { e.preventDefault(); S.name = app.querySelector('#nm').value.trim(); save(); renderStats(); toast('Nama disimpan'); });
+  app.querySelectorAll('[data-mis]').forEach((b) => b.addEventListener('click', () => { const m = M[+b.dataset.mis]; go({ s: 'mission', id: m.id, st: ms(m.id).done ? 'R' : ms(m.id).st }); }));
+  app.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => { const k = b.dataset.go; go(k === 'report' ? { s: 'report' } : { s: 'test', t: k }); }));
+  app.querySelector('#reset').addEventListener('click', () => confirmDlg('Hapus semua kemajuan dan mulai dari awal?', () => { const n = S.name; S = fresh(); S.name = n; save(); render(); }));
+}
+function confirmDlg(msg, yes) {
+  const d = document.getElementById('dlg');
+  d.innerHTML = `<div class="dlg" role="dialog" aria-modal="true"><div><p>${esc(msg)}</p><div class="row"><button class="btn coral" id="dy">Ya, hapus</button><button class="btn ghost" id="dn">Batal</button></div></div></div>`;
+  d.querySelector('#dn').focus();
+  d.querySelector('#dy').addEventListener('click', () => { d.innerHTML = ''; yes(); });
+  d.querySelector('#dn').addEventListener('click', () => { d.innerHTML = ''; });
+}
+
+/* ---------------- tes diagnostik ---------------- */
+function renderTest() {
+  const t = S.view.t, prev = S[t];
+  const draft = S.view.draft || TEST.map((_, i) => (prev ? { ...prev[i] } : {}));
+  S.view.draft = draft;
+  app.innerHTML = `<section class="band hero"><div class="wrap"><button class="btn ghost" data-home>Kembali ke peta</button><h2 style="margin-top:12px">${t === 'pre' ? 'Tes awal' : 'Tes akhir'}: diagnostik tiga tingkat</h2><p class="lead">Untuk setiap soal, pilih jawaban, pilih alasan, lalu nyatakan seberapa yakin kamu. ${t === 'pre' ? 'Tidak ada nilai di sini; jawab sesuai pikiranmu sekarang.' : 'Bandingkan nanti dengan tes awalmu di laporan.'}</p></div></section>
+  <section class="band"><div class="wrap tests">${TEST.map((it, i) => `<div class="titem"><p class="q">${i + 1}. ${it.q}</p>
+  <div class="two"><fieldset class="opts" style="border:0;padding:0;margin:0"><legend class="note">Jawaban</legend>${it.o.map((o, j) => `<label class="opt"><input type="radio" name="a${i}" value="${j}" ${draft[i].a === j ? 'checked' : ''}>${o}</label>`).join('')}</fieldset>
+  <fieldset class="opts" style="border:0;padding:0;margin:0"><legend class="note">Alasan</legend>${it.r.map((o, j) => `<label class="opt"><input type="radio" name="r${i}" value="${j}" ${draft[i].r === j ? 'checked' : ''}>${o}</label>`).join('')}</fieldset></div>
+  <fieldset class="row" style="border:0;padding:0;margin:0"><legend class="note">Keyakinan</legend><label class="opt"><input type="radio" name="c${i}" value="y" ${draft[i].c === 'y' ? 'checked' : ''}>Yakin</label><label class="opt"><input type="radio" name="c${i}" value="n" ${draft[i].c === 'n' ? 'checked' : ''}>Tidak yakin</label></fieldset></div>`).join('')}
+  <div class="row"><button class="btn coral" id="tSend">Kirim jawaban</button><span class="note" id="tMsg" aria-live="polite"></span></div></div></section>`;
+  app.querySelector('[data-home]').addEventListener('click', () => go({ s: 'home' }));
+  app.querySelectorAll('input[type=radio]').forEach((r) => r.addEventListener('change', () => { const i = +r.name.slice(1), k = r.name[0]; draft[i][k] = k === 'c' ? r.value : +r.value; save(); }));
+  app.querySelector('#tSend').addEventListener('click', () => {
+    if (draft.some((d) => d.a == null || d.r == null || d.c == null)) { app.querySelector('#tMsg').textContent = 'Masih ada jawaban, alasan, atau keyakinan yang kosong.'; return; }
+    const first = !S[t]; S[t] = draft.map((d) => ({ ...d })); delete S.view.draft;
+    if (first) S.xp += 20; save();
+    if (t === 'pre') { go({ s: 'home' }); toast('Tes awal tersimpan. Misi 1 terbuka!'); } else { go({ s: 'report' }); }
+  });
+}
+
+/* ---------------- misi ---------------- */
+function renderMission() {
+  const m = M.find((x) => x.id === S.view.id), x = ms(m.id), cur = S.view.st;
+  const reach = (k) => x.done || stIdx(k) <= stIdx(x.st);
+  app.innerHTML = `<section class="band mhead" style="background:${m.color}"><div class="wrap"><button class="btn ghost" data-home style="background:#FFFFFFB0;color:#1B2147;border-color:#1B2147">Peta misi</button>
+  <h2>Misi ${m.no}: ${m.title}</h2>
+  <nav class="stages" aria-label="Tahap STEM">${STAGES.map((s) => `<button class="stage ${s[0] === cur ? 'on' : ''} ${stIdx(s[0]) < stIdx(x.st) || x.done ? 'dn' : ''}" data-st="${s[0]}" ${reach(s[0]) ? '' : 'disabled'} title="${s[2]}"><b>${s[0]}</b><span>${s[1]}</span></button>`).join('')}</nav></div></section>
+  <section class="band"><div class="wrap" id="stageBody"></div></section>`;
+  app.querySelector('[data-home]').addEventListener('click', () => go({ s: 'home' }));
+  app.querySelectorAll('[data-st]').forEach((b) => b.addEventListener('click', () => go({ s: 'mission', id: m.id, st: b.dataset.st })));
+  const body = app.querySelector('#stageBody');
+  ({ S: stageS, T: stageT, M: stageM, E: stageE, R: stageR })[cur](m, x, body);
+}
+const advance = (m, x, to, xp, why) => { if (stIdx(x.st) < stIdx(to)) { x.st = to; addXP(xp, why); } save(); go({ s: 'mission', id: m.id, st: to }); };
+const optList = (name, arr, sel) => arr.map((o, j) => `<label class="opt"><input type="radio" name="${name}" value="${j}" ${sel === j ? 'checked' : ''}>${o}</label>`).join('');
+
+function stageS(m, x, body) {
+  body.innerHTML = `<div class="bench"><div class="simbox"><div id="sim"></div><p class="note" style="margin-top:8px">Pratinjau fenomena. Angka sengaja disembunyikan sampai tahap eksperimen.</p></div>
+  <div class="panel"><h3>S · Amati dan buat prediksi</h3><p class="story">${m.S.story}</p><p class="q">${m.S.q}</p><div class="opts">${optList('pa', m.S.o, x.S?.a)}</div><p class="q">Alasanmu:</p><div class="opts">${optList('pr', m.S.r, x.S?.r)}</div>
+  <button class="btn coral" id="lock">${x.S ? 'Prediksi terkunci · lanjut ke eksperimen' : 'Kunci prediksi'}</button><span class="note" id="msg" aria-live="polite"></span></div></div>`;
+  SIMS[m.sim](body.querySelector('#sim'), { mode: 'preview' });
+  if (x.S) body.querySelectorAll('input').forEach((i) => { i.disabled = true; });
+  body.querySelector('#lock').addEventListener('click', () => {
+    if (x.S) return advance(m, x, 'T', 0, '');
+    const a = body.querySelector('input[name=pa]:checked'), r = body.querySelector('input[name=pr]:checked');
+    if (!a || !r) { body.querySelector('#msg').textContent = 'Pilih jawaban dan alasan dulu.'; return; }
+    x.S = { a: +a.value, r: +r.value }; advance(m, x, 'T', 10, 'prediksi terkunci');
+  });
+}
+function dataTable(m, rows) {
+  if (!rows.length) return '<p class="note">Belum ada data. Jalankan simulasi lalu tekan tombol catat.</p>';
+  return `<div class="scroll"><table><thead><tr><th>#</th>${m.T.cols.map((c) => `<th>${c[1]}</th>`).join('')}</tr></thead><tbody>${rows.map((r, i) => `<tr><td>${i + 1}</td>${m.T.cols.map((c) => `<td>${c[2] < 0 ? esc(r[c[0]]) : fmt(r[c[0]], c[2])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+function stageT(m, x, body) {
+  body.innerHTML = `<div class="bench"><div class="simbox"><div id="sim"></div></div><div class="panel" id="side"></div></div>`;
+  const side = body.querySelector('#side');
+  const draw = () => {
+    const all = m.T.tasks.every((t) => t[1](x.rows));
+    side.innerHTML = `<h3>T · Eksperimen virtual</h3><p>${m.T.intro}</p><ul class="tasks">${m.T.tasks.map((t) => `<li class="${t[1](x.rows) ? 'ok' : ''}"><span class="tick">${t[1](x.rows) ? '✓' : ''}</span>${t[0]}</li>`).join('')}</ul>
+    <h3>Tabel data</h3>${dataTable(m, x.rows)}<div class="row">${x.rows.length ? '<button class="btn ghost mini" id="undo">Hapus baris terakhir</button>' : ''}<button class="btn coral" id="next" ${all ? '' : 'disabled'}>Lanjut: temukan pola</button></div>`;
+    side.querySelector('#undo')?.addEventListener('click', () => { x.rows.pop(); save(); draw(); });
+    side.querySelector('#next').addEventListener('click', () => advance(m, x, 'M', 20, 'eksperimen selesai'));
+  };
+  SIMS[m.sim](body.querySelector('#sim'), { mode: 'lab', onRow: (r) => { x.rows.push(r); save(); draw(); toast('Data tercatat'); } });
+  draw();
+}
+function stageM(m, x, body) {
+  body.innerHTML = `<div class="bench"><div class="panel" id="left"></div><div class="panel" id="right"></div></div>`;
+  const left = body.querySelector('#left'), right = body.querySelector('#right');
+  const allOk = () => m.Mq.every((_, i) => x.mq[i] === 'ok') && (!m.F || x.fx === 'ok') && (!m.N || x.nx === 'ok');
+  const drawLeft = (sel) => {
+    let tester = '';
+    if (m.F) {
+      const c = sel != null ? m.F.c[sel] : null;
+      tester = `<h3>Uji rumus pada datamu</h3>${m.F.note ? `<p class="note">${m.F.note}</p>` : ''}<div class="opts">${m.F.c.map((f, j) => `<label class="opt"><input type="radio" name="fx" value="${j}" ${sel === j ? 'checked' : ''}>${f[0]}</label>`).join('')}</div>
+      ${c ? `<div class="scroll"><table><thead><tr><th>#</th><th>Hasil ukur (${m.F.unit})</th><th>Hitungan rumus</th><th>Cocok?</th></tr></thead><tbody>${x.rows.map((r, i) => { const pr = c[1](r), ok = near(pr, r[m.F.key]); return `<tr><td>${i + 1}</td><td>${fmt(r[m.F.key], 2)}</td><td>${fmt(pr, 2)}</td><td class="${ok ? 'y' : 'n'}">${ok ? 'Ya' : 'Tidak'}</td></tr>`; }).join('')}</tbody></table></div>
+      <button class="btn" id="fxGo">Pilih rumus ini</button><div id="fxMsg" aria-live="polite">${x.fx === 'ok' ? `<p class="fb good">Rumus ${m.F.c[m.F.a][0]} cocok dengan semua datamu.</p>` : ''}</div>` : ''}`;
+    }
+    left.innerHTML = `<h3>M · Data hasil eksperimenmu</h3>${dataTable(m, x.rows)}${tester}`;
+    left.querySelectorAll('input[name=fx]').forEach((r) => r.addEventListener('change', () => drawLeft(+r.value)));
+    left.querySelector('#fxGo')?.addEventListener('click', () => {
+      const fits = x.rows.every((r) => near(m.F.c[sel][1](r), r[m.F.key]));
+      const msg = left.querySelector('#fxMsg');
+      if (sel === m.F.a) { x.fx = 'ok'; save(); msg.innerHTML = `<p class="fb good">Tepat. ${m.F.c[sel][0]} cocok dengan semua datamu.</p>`; drawRight(); }
+      else msg.innerHTML = `<p class="fb bad">${fits ? 'Rumus ini cocok dengan datamu, tetapi belum diuji pada semua keadaan. Coba rumus lain.' : 'Ada baris yang tidak cocok. Lihat kolom “Cocok?”.'}</p>`;
+    });
+  };
+  const drawRight = () => {
+    const n = m.N, nr = n ? n.pick(x.rows) : null;
+    right.innerHTML = `<h3>Temukan pola</h3>${m.Mq.map((q, i) => `<div class="qblock" data-q="${i}"><p class="q">${q.q}</p><div class="opts">${q.o.map((o, j) => `<label class="opt ${x.mq[i] === 'ok' && j === q.a ? 'good' : ''}"><input type="radio" name="q${i}" value="${j}" ${x.mq[i] === 'ok' ? 'disabled' : ''} ${x.mq[i] === 'ok' && j === q.a ? 'checked' : ''}>${o}</label>`).join('')}</div>${x.mq[i] === 'ok' ? `<p class="fb good">${q.why}</p>` : `<button class="btn mini" data-chk="${i}">Periksa</button><div class="fbx" aria-live="polite"></div>`}</div>`).join('')}
+    ${n ? `<div class="qblock"><p class="q">${n.label}</p>${nr ? `<div class="row"><input type="number" step="any" id="num" style="max-width:200px" aria-label="Jawaban hitungan" ${x.nx === 'ok' ? 'disabled' : ''}> <span>${n.unit}</span>${x.nx === 'ok' ? '' : '<button class="btn mini" id="numGo">Periksa</button>'}</div><div id="numMsg" aria-live="polite">${x.nx === 'ok' ? `<p class="fb good">Benar: ${fmt(n.val(nr), 1)} ${n.unit}.</p>` : ''}</div>` : '<p class="note">Kamu belum punya baris yang sesuai. Kembali ke tahap T dan catat data yang diminta.</p>'}</div>` : ''}
+    <button class="btn coral" id="next" ${allOk() ? '' : 'disabled'}>Lanjut: tantangan rancang</button>`;
+    right.querySelectorAll('[data-chk]').forEach((b) => b.addEventListener('click', () => {
+      const i = +b.dataset.chk, q = m.Mq[i], r = right.querySelector(`input[name=q${i}]:checked`), fb = b.nextElementSibling;
+      if (!r) { fb.innerHTML = '<p class="fb info">Pilih satu jawaban dulu.</p>'; return; }
+      if (+r.value === q.a) { x.mq[i] = 'ok'; save(); drawRight(); } else { x.mq[i] = (x.mq[i] || 0) + 1; save(); fb.innerHTML = `<p class="fb bad">Belum tepat. ${q.hint}</p>`; }
+    }));
+    right.querySelector('#numGo')?.addEventListener('click', () => {
+      const val = parseFloat(String(right.querySelector('#num').value).replace(',', '.')), want = n.val(nr), msg = right.querySelector('#numMsg');
+      if (Number.isFinite(val) && near(val, want, 0.02, 0.6)) { x.nx = 'ok'; save(); drawRight(); } else msg.innerHTML = `<p class="fb bad">Belum tepat. Gunakan angka di tabel; boleh dibulatkan satu desimal.</p>`;
+    });
+    right.querySelector('#next').addEventListener('click', () => advance(m, x, 'E', 20, 'pola ditemukan'));
+  };
+  drawLeft(x.fx === 'ok' ? m.F.a : null); drawRight();
+}
+function stageE(m, x, body) {
+  body.innerHTML = `<div class="bench"><div class="simbox"><div id="sim"></div></div><div class="panel" id="side"></div></div>`;
+  const side = body.querySelector('#side');
+  const draw = (msg) => {
+    side.innerHTML = `<h3>E · Tantangan rancang</h3><p class="story">${m.E.brief}</p><p class="note">Percobaan: ${x.eTries}</p><div aria-live="polite">${msg || ''}</div>${x.ex ? `<p class="fb good"><b>Rancanganmu berhasil.</b> ${m.E.after}</p>` : ''}<button class="btn coral" id="next" ${x.ex ? '' : 'disabled'}>Lanjut: bangun konsep</button>`;
+    side.querySelector('#next').addEventListener('click', () => advance(m, x, 'R', 30, 'tantangan rancang berhasil'));
+  };
+  const judge = (res) => {
+    x.eTries++; let ok = false, msg = '';
+    if (m.id === 'm1') { ok = Math.abs(res.E - 320) <= 5; msg = ok ? '' : `Energi yang diterima ${fmt(res.E, 1)} J. ${res.E > 320 ? 'Terlalu besar: perbesar sudutnya.' : 'Terlalu kecil: perkecil sudutnya.'}`; }
+    if (m.id === 'm2') { ok = res.ok; msg = ok ? '' : res.pass ? 'Kereta lolos, tetapi tinggi awal lebih dari 5,0 m sehingga boros energi. Coba lebih rendah.' : 'Kereta tidak sampai ke puncak bukit dan meluncur kembali. Energi awalnya kurang.'; }
+    if (m.id === 'm3') { const vOk = Math.abs(res.v - 7) <= 0.2, tOk = res.t <= 1.2; ok = vOk && tOk; msg = ok ? '' : `Kelajuan ${fmt(res.v, 2)} m/s ${vOk ? 'sudah tepat' : 'belum 7,0 ± 0,2 m/s'}; waktu ${fmt(res.t, 2)} s ${tOk ? 'memenuhi syarat' : 'terlalu lama'}.`; }
+    if (m.id === 'm4') { ok = res.ok && res.v === 25; msg = ok ? '' : res.ok ? `Mobil berhenti dalam ${fmt(res.d, 2)} m dan aman, tetapi masih ada batas yang lebih tinggi dan tetap aman.` : `Mobil butuh ${fmt(res.d, 2)} m dan melewati zebra cross. Turunkan batas kecepatan.`; }
+    if (ok) x.ex = true; save(); draw(ok ? '' : `<p class="fb bad">${msg}</p>`);
+  };
+  const make = m.id === 'm2' ? simCoaster : SIMS[m.sim];
+  make(body.querySelector('#sim'), { mode: 'challenge', onResult: judge });
+  draw();
+}
+function stageR(m, x, body) {
+  const parts = m.R, sel = x.R || [];
+  let bi = 0;
+  const sent = parts.map((p, i) => { if (Array.isArray(p)) { const k = bi++; const c = k * 3 + m.no, ord = p.map((_, j) => j).sort((a, b) => ((a * 2 + c) % 5) - ((b * 2 + c) % 5)); return `<select data-b="${k}" aria-label="Isian ${k + 1}"><option value="">pilih…</option>${ord.map((j) => `<option value="${j}" ${sel[k] === j ? 'selected' : ''}>${p[j]}</option>`).join('')}</select>`; } if (typeof p === 'number') return ''; return p; }).join('');
+  const ans = parts.filter((p) => Array.isArray(p)).map((_, k) => parts[parts.findIndex((q, idx) => Array.isArray(q) && parts.slice(0, idx).filter(Array.isArray).length === k) + 1]);
+  const pred = x.S ? `${m.S.o[x.S.a]}. Alasan: ${m.S.r[x.S.r]}` : '(belum ada prediksi)';
+  const predOk = x.S && x.S.a === m.S.a && x.S.r === m.S.ra;
+  body.innerHTML = `<div class="panel"><h3>R · Bangun konsepmu sendiri</h3><p>Lengkapi kalimat berikut berdasarkan semua yang kamu temukan di tahap S, T, M, dan E.</p><p class="sent">${sent}</p><div class="row"><button class="btn" id="chk">Periksa kalimat</button><span id="msg" aria-live="polite"></span></div><div id="after"></div></div>`;
+  const after = body.querySelector('#after');
+  const showAfter = () => {
+    after.innerHTML = `<div class="concept" style="margin-top:16px"><p><span class="k">Miskonsepsi yang diluruskan:</span> “${m.mis}”</p><p><span class="k">Konsep utuh:</span> ${m.concept}</p><p class="note" style="color:#C3C8E2">Rujukan: ${m.ref}</p></div>
+    <div class="two" style="margin-top:14px"><div class="fb ${predOk ? 'good' : 'info'}"><b>Prediksimu di awal:</b> ${esc(pred)}.</div><div class="fb good"><b>Sekarang:</b> ${m.S.o[m.S.a]}. Alasan: ${m.S.r[m.S.ra]}.</div></div>
+    <label class="f" for="refl" style="margin-top:14px">Apa yang berubah dari pemikiranmu? (refleksi singkat)</label><textarea id="refl" rows="3">${esc(x.refl)}</textarea>
+    <div class="row" style="margin-top:12px">${x.done ? `<span class="badge">Lencana: ${m.badge}</span><button class="btn" data-home>Kembali ke peta</button>` : '<button class="btn coral" id="fin">Selesaikan misi</button>'}</div>`;
+    after.querySelector('#refl').addEventListener('input', (e) => { x.refl = e.target.value; save(); });
+    after.querySelector('[data-home]')?.addEventListener('click', () => go({ s: 'home' }));
+    after.querySelector('#fin')?.addEventListener('click', () => { x.done = true; x.st = 'R'; addXP(20, 'lencana ' + m.badge); save(); render(); });
+  };
+  const sels = body.querySelectorAll('select');
+  sels.forEach((s) => s.addEventListener('change', () => { const k = +s.dataset.b; x.R = x.R || []; x.R[k] = s.value === '' ? null : +s.value; s.classList.remove('good', 'bad'); save(); }));
+  const check = () => {
+    let all = true;
+    sels.forEach((s) => { const k = +s.dataset.b, ok = s.value !== '' && +s.value === ans[k]; s.classList.toggle('good', ok); s.classList.toggle('bad', !ok); if (!ok) all = false; });
+    body.querySelector('#msg').innerHTML = all ? '<span class="cat c-p">Kalimat konsepmu utuh</span>' : '<span class="cat c-m">Masih ada isian yang belum tepat</span>';
+    if (all) showAfter();
+  };
+  body.querySelector('#chk').addEventListener('click', check);
+  if (x.done) check();
+}
+
+/* ---------------- laporan ---------------- */
+function reportText() {
+  const L = [`Laporan Misi Energi: Usaha dan Energi`, `Nama: ${S.name || '-'}`, `XP: ${S.xp}`, ''];
+  TEST.forEach((it, i) => L.push(`Soal ${i + 1} (${M.find((m) => m.id === it.m).title}): tes awal ${CATS[classify(it, S.pre?.[i])][0]} → tes akhir ${CATS[classify(it, S.post?.[i])][0]}`));
+  L.push('');
+  M.forEach((m) => { const x = ms(m.id); L.push(`Misi ${m.no} ${m.title}: ${x.done ? 'selesai' : 'belum selesai'}; data ${x.rows.length} baris; percobaan rancang ${x.eTries}; refleksi: ${x.refl || '-'}`); });
+  return L.join('\n');
+}
+function renderReport() {
+  const pre = TEST.map((it, i) => classify(it, S.pre?.[i])), post = TEST.map((it, i) => classify(it, S.post?.[i]));
+  const count = (arr, k) => arr.filter((c) => c === k).length;
+  const full = post.every((c) => c === 'p');
+  app.innerHTML = `<section class="band hero"><div class="wrap"><button class="btn ghost" data-home>Kembali ke peta</button><h2 style="margin-top:12px">Laporan ${esc(S.name || 'penjelajah')}: miskonsepsi ${count(pre, 'm')} → ${count(post, 'm')}</h2><p class="lead">Perbandingan hasil tes diagnostik tiga tingkat sebelum dan sesudah empat misi. ${full ? 'Semua konsep sudah utuh. Lencana Konsep Utuh untukmu!' : 'Ulangi misi yang masih bertanda miskonsepsi atau belum paham.'}</p></div></section>
+  <section class="band"><div class="wrap" style="display:grid;gap:18px">
+  <div class="cards">${['p', 'y', 'm', 'b'].map((k) => `<div class="card"><span class="cat ${CATS[k][1]}">${CATS[k][0]}</span><p style="font-family:'League Spartan',Verdana,sans-serif;font-size:36px;font-weight:800">${count(pre, k)} → ${count(post, k)}</p><p class="note">soal, tes awal → tes akhir</p></div>`).join('')}</div>
+  <div class="panel"><h3>Per soal</h3><div class="scroll"><table class="stack"><thead><tr><th>Soal</th><th>Misi</th><th style="text-align:left">Tes awal</th><th style="text-align:left">Tes akhir</th></tr></thead><tbody>${TEST.map((it, i) => `<tr><td>${i + 1}</td><td>${M.find((m) => m.id === it.m).title}</td><td style="text-align:left"><span class="cat ${CATS[pre[i]][1]}">${CATS[pre[i]][0]}</span></td><td style="text-align:left"><span class="cat ${CATS[post[i]][1]}">${CATS[post[i]][0]}</span></td></tr>`).join('')}</tbody></table></div>
+  <p class="note">Kategori: benar jawaban dan alasan serta yakin = paham konsep; benar tetapi tidak yakin = paham, belum yakin; salah dan yakin = miskonsepsi; salah dan tidak yakin = belum paham.</p></div>
+  <div class="panel"><h3>Lencana</h3><div class="row">${M.map((m) => (ms(m.id).done ? `<span class="badge">${m.badge}</span>` : '')).join('')}${full ? '<span class="badge" style="background:#6EDDE5">Konsep Utuh</span>' : ''}</div></div>
+  <div class="panel"><h3>Bagikan ke guru</h3><textarea id="rep" rows="9" readonly>${esc(reportText())}</textarea><div class="row"><button class="btn" id="copy">Salin laporan</button><button class="btn ghost" data-retest>Ulangi tes akhir</button><span class="note" id="cm" aria-live="polite"></span></div></div>
+  </div></section>`;
+  app.querySelector('[data-home]').addEventListener('click', () => go({ s: 'home' }));
+  app.querySelector('[data-retest]').addEventListener('click', () => go({ s: 'test', t: 'post' }));
+  app.querySelector('#copy').addEventListener('click', async () => { const t = app.querySelector('#rep'); try { await navigator.clipboard.writeText(t.value); app.querySelector('#cm').textContent = 'Tersalin.'; } catch (e) { t.select(); app.querySelector('#cm').textContent = 'Teks sudah dipilih; salin dengan Ctrl+C.'; } });
+}
+
+/* ---------------- mulai ---------------- */
+function start(data) {
+  const st = (data && data.state) || load();
+  if (st && st.ms) { S = Object.assign(fresh(), st); M.forEach((m) => { S.ms[m.id] = Object.assign(fresh().ms[m.id], st.ms[m.id] || {}); }); }
+  render();
+}
+window.claude?.hot?.snapshot?.(() => ({ state: S }));
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
